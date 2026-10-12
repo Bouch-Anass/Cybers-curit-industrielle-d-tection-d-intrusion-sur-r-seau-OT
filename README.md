@@ -6,16 +6,16 @@ Ce README sert de point d'entrée et de suivi vivant du projet. Il est mis à jo
 
 ## État actuel
 
-**Dernière mise à jour : 22 septembre 2026**
+**Dernière mise à jour : 12 octobre 2026**
 
 | Élément | Situation |
 | --- | --- |
-| Étape actuelle | Semaine 1 : documentation de cadrage et de conception disponible |
-| Livrables disponibles | Six documents PDF, indexés ci-dessous |
-| Implémentation | Aucun code applicatif ni pipeline exécutable dans le dépôt pour le moment |
-| Données et modèles | Aucun jeu de données ni modèle entraîné versionné dans le dépôt |
-| Résultats expérimentaux | Aucune mesure publiée à ce stade |
-| Prochaine étape proposée | Confirmer le corpus et les choix techniques, puis préparer les données |
+| Étape actuelle | Prototype local fonctionnel : jalon de travail 80 %, selon les critères de `evidence/milestone-80.json` |
+| Livrables disponibles | Application, API, pipeline ML, tests, captures et enregistrements d'exécution |
+| Implémentation | Python / scikit-learn / FastAPI, interface web en français, SQLite local |
+| Données et modèles | CSV ToN_IoT officiel et modèle entraîné disponibles localement ; fichiers volumineux exclus de Git |
+| Résultats expérimentaux | 19 384 flux de test ; F1 0,934 ; rappel 99,8 % ; faux positifs 33,9 % : cible opérationnelle non atteinte |
+| Prochaine étape | Réduire les faux positifs avec une nouvelle validation ; compléter authentification et déploiement isolé |
 
 La présence d'un document indique qu'il est disponible pour revue ; elle ne signifie pas que ses propositions ont été validées ou implémentées.
 
@@ -43,45 +43,74 @@ Lire les documents dans l'ordre suivant pour passer du besoin à la conception.
 | [05 - Architecture v0.1](week%201/05-architecture-v0.1.pdf) | Composants, interfaces, API proposée, déploiement logique et tests envisagés |
 | [06 - Modèle de données et ML v0.1](week%201/06-modele-donnees-et-ml-v0.1.pdf) | Modèle conceptuel, dictionnaire de données, gouvernance des artefacts et prévention des fuites train/test |
 
-## Architecture envisagée
+## Lancer le prototype
 
-Le flux suivant résume la conception actuelle, à confirmer pendant l'implémentation.
+Sur cette machine, depuis le dossier du projet :
+
+```powershell
+.\run.ps1
+```
+
+Ouvrir [OT Sentinel](http://127.0.0.1:8765). Le script utilise `.venv/` et crée cet environnement s'il est absent (Python 3.12+ requis). Pour installer manuellement les dépendances :
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Sur une autre machine, télécharger `train_test_network.csv` via la [page officielle UNSW](https://research.unsw.edu.au/projects/toniot-datasets), puis le placer dans `data/raw/`. La provenance, l'empreinte et les références sont conservées dans [dataset-source.json](evidence/dataset-source.json). Les données brutes ne sont pas redistribuées dans Git.
+
+Dans l'interface : **Données & entraînement → Importer → Entraîner → Évaluation des modèles → Activer → Vue d'ensemble → Rejouer**. Le centre d'alertes permet de filtrer, examiner, qualifier et exporter les résultats. Les données persistantes restent dans `.runtime/`.
+
+```powershell
+# Vérifier les comportements et conserver les résultats
+.\.venv\Scripts\python.exe -m pytest -q --junitxml=evidence/runs/automated-tests.xml
+# Exporter les preuves de la session locale, serveur démarré
+.\.venv\Scripts\python.exe scripts/collect_evidence.py
+```
+
+## Architecture implémentée
 
 ```mermaid
 flowchart LR
-    A[Corpus public ou laboratoire OT simulé] --> B[Lecture de traces ou collecte passive]
-    B --> C[Extraction et validation des caractéristiques]
-    C --> D[Service de détection ML]
-    D --> E[API d'alertes]
-    E --> F[Tableau de bord et triage]
-    E --> G[Stockage des alertes et métadonnées]
-    H[Entraînement et évaluation hors ligne] --> I[Artefact ML versionné]
-    I --> D
+    A[CSV officiel ToN_IoT] --> B[Validation et minimisation]
+    B --> C[Séparation par paires d'hôtes]
+    C --> D[Arbre de référence et forêt aléatoire]
+    D --> E[Modèle et seuil versionnés]
+    E --> F[Activation explicite]
+    F --> G[API FastAPI et rejeu passif]
+    G --> H[SQLite : flux, alertes et audit]
+    H --> I[Interface française et exports]
 ```
 
-Les documents proposent Python, pandas et scikit-learn pour les données et le ML, FastAPI pour l'API, PostgreSQL pour les métadonnées et des conteneurs pour l'isolation. Les outils de capture, le tableau de bord et les composants optionnels restent à confirmer. Ces choix ne constituent pas encore des dépendances installables du projet.
+SQLite remplace PostgreSQL pour ce jalon local. Le service écoute uniquement sur la boucle locale ; il ne capture ni n'injecte de trafic sur un réseau réel. L'authentification multi-utilisateur, la migration PostgreSQL, la capture PCAP/Zeek et le déploiement segmenté restent à réaliser.
+
+## Captures et enregistrements
+
+Les preuves réutilisables se trouvent dans [evidence/](evidence/), avec leurs empreintes dans [manifest.json](evidence/manifest.json) : captures du parcours UI, métriques, qualité des données, séparation des partitions, audit, exports CSV, tests et contrôles de redémarrage. Le rapport final et la présentation restent à préparer, conformément au périmètre de ce jalon.
+
+Le CSV ne contient pas de timestamps. La séparation utilise les paires d'hôtes, exclut les IP des variables ML et purge les vecteurs identiques entre partitions. Le seuil est choisi sur validation. Le taux de faux positifs de **33,9 % sur test** interdit de présenter ce modèle comme prêt pour l'exploitation. La catégorie d'attaque affichée lors du rejeu provient du corpus et n'est pas une prédiction.
 
 ## Feuille de route
 
 Cocher une étape seulement lorsque sa preuve est disponible dans le dépôt ou accessible par un lien documenté.
 
 - [x] Rassembler les six documents initiaux de cadrage et de conception.
-- [ ] Revoir et valider le périmètre, les exigences et les choix d'architecture.
-- [ ] Choisir le corpus et enregistrer sa source, ses conditions d'utilisation, sa version et son empreinte.
-- [ ] Réaliser l'exploration, les contrôles qualité et le découpage entraînement/validation/test.
-- [ ] Implémenter le prétraitement et un modèle de référence reproductibles.
-- [ ] Comparer les modèles candidats et documenter le choix du seuil.
-- [ ] Intégrer l'inférence, l'API, le stockage et le tableau de bord.
-- [ ] Tester les scénarios nominaux, les cas dégradés et le rejeu contrôlé.
+- [x] Fixer le périmètre du prototype local et tracer les écarts aux propositions initiales.
+- [x] Choisir le corpus et enregistrer sa source, ses conditions d'utilisation, sa version et son empreinte.
+- [x] Réaliser l'exploration, les contrôles qualité et le découpage entraînement/validation/test.
+- [x] Implémenter le prétraitement et un modèle de référence reproductibles.
+- [x] Comparer les modèles candidats et documenter le choix du seuil.
+- [x] Intégrer l'inférence, l'API, le stockage et le tableau de bord.
+- [x] Tester les scénarios nominaux, les cas dégradés et le rejeu contrôlé.
 - [ ] Publier le rapport d'évaluation, le guide de reproduction et la démonstration.
 
 ## Décisions à suivre
 
 | Sujet | Position actuelle | Prochaine action |
 | --- | --- | --- |
-| Corpus | ToN_IoT ou trafic de laboratoire envisagé dans le cadrage | Confirmer le sous-ensemble, les labels et les conditions d'utilisation |
-| Technologies | Choix proposés dans l'architecture v0.1 | Consigner les choix retenus et leurs versions lors de l'implémentation |
-| Évaluation | Métriques et séparation des données décrites dans les documents | Fixer le protocole expérimental et les critères d'acceptation avant les essais |
+| Corpus | ToN_IoT réseau officiel, téléchargé via UNSW | Ajouter une validation temporelle sur un nouveau corpus OT |
+| Technologies | FastAPI, scikit-learn, SQLite et interface web locale ; versions dans requirements.txt | Ajouter authentification, PostgreSQL et déploiement segmenté |
+| Évaluation | Deux modèles, séparation des hôtes, seuil réglé sur validation, métriques et limites enregistrées | Réduire les faux positifs sans régler le seuil sur le test déjà consulté |
 
 Pour toute décision importante, conserver la date, le motif, les conséquences et un lien vers le document ou le commit correspondant.
 
@@ -92,7 +121,7 @@ git clone https://github.com/Bouch-Anass/Cybers-curit-industrielle-d-tection-d-i
 cd ot-ids
 ```
 
-Ouvrir ensuite les PDF du dossier `week 1/`. Aucune installation applicative n'est nécessaire pour consulter les livrables actuels. Les commandes d'installation, d'exécution et de test seront ajoutées lorsque le code correspondant sera disponible et vérifié.
+Les PDF initiaux restent dans `week 1/`. Pour l'application, suivre les instructions **Lancer le prototype** ci-dessus.
 
 ## Mettre à jour ce README
 
@@ -119,6 +148,14 @@ Modèle à copier pour la prochaine entrée :
 ```
 
 ## Journal d'avancement
+
+### 2026-10-12 - Prototype local et preuves d'exécution
+
+- Réalisé : import officiel via UI, pipeline ML, modèle versionné, API, tableau de bord, rejeu, triage audité et exports.
+- Vérification : tests automatisés et parcours UI ; résultats détaillés dans `evidence/runs/`.
+- Correction : vérification du rechargement à tolérance numérique explicite (1e-12), décisions identiques ; correction du champ de quantité du rejeu après essai UI.
+- Limites : faux positifs élevés sur test, authentification et validation OT indépendante à compléter ; aucune revendication de maturité production.
+- Suite : poursuivre la validation ; utiliser les captures et les enregistrements pour rédiger plus tard le rapport et la présentation.
 
 ### 2026-09-22 - Semaine 1 : documentation initiale
 

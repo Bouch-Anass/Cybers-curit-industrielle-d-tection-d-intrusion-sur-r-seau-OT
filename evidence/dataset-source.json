@@ -1,0 +1,21 @@
+{
+  "name": "ToN_IoT Train_Test_Network_dataset",
+  "publisher": "UNSW Canberra, Nour Moustafa and collaborators",
+  "source_page": "https://research.unsw.edu.au/projects/toniot-datasets",
+  "official_download_folder": "https://unsw-my.sharepoint.com/:f:/g/personal/z5025758_ad_unsw_edu_au/EvBTaetotpdGnW7rJQ8fCvYBh8063CNeY9W33MpRsarJaQ?e=yZlnxW",
+  "navigation": ["Train_Test_datasets", "Train_Test_Network_dataset", "train_test_network.csv"],
+  "acquired_on": "2026-10-12",
+  "method": "Downloaded using the official SharePoint web interface, then copied into data/raw/.",
+  "sha256": "26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974",
+  "usage": "Academic research; official source requires attribution. Commercial use requires author permission. Raw data are excluded from Git.",
+  "citations_requested_by_source": [
+    "Moustafa, N. (2021). A new distributed architecture for evaluating AI-based security systems at the edge: Network TON_IoT datasets. Sustainable Cities and Society, 102994.",
+    "Booij, T. M., Chiscop, I., Meeuwissen, E., Moustafa, N., & den Hartog, F. T. H. (2021). ToN IoT: The role of heterogeneity and the need for standardization of features and attack types in IoT network intrusion datasets. IEEE Internet of Things Journal.",
+    "Alsaedi, A., Moustafa, N., Tari, Z., Mahmood, A., & Anwar, A. (2020). TON_IoT telemetry dataset: a new generation dataset of IoT and IIoT for data-driven Intrusion Detection Systems. IEEE Access 8, 165130–165150.",
+    "Moustafa, N., Keshk, M., Debie, E., & Janicke, H. (2020). Federated TON_IoT Windows Datasets for Evaluating AI-Based Security Applications. TrustCom, 848–855. doi:10.1109/TrustCom50675.2020.00114.",
+    "Moustafa, N., Ahmed, M., & Ahmed, S. (2020). Data Analytics-Enabled Intrusion Detection: Evaluations of ToN_IoT Linux Datasets. TrustCom, 727–735. doi:10.1109/TrustCom50675.2020.00100.",
+    "Moustafa, N. (2019). New Generations of Internet of Things Datasets for Cybersecurity Applications based Machine Learning: TON_IoT Datasets. eResearch Australasia Conference.",
+    "Moustafa, N. (2019). A systemic IoT-Fog-Cloud architecture for big-data analytics and cyber security systems: a review of fog computing. arXiv:1906.01055.",
+    "Ashraf, J. et al. (2021). IoTBoT-IDS: A Novel Statistical Learning-enabled Botnet Detection Framework for Protecting Networks of Smart Cities. Sustainable Cities and Society, 103041."
+  ]
+}

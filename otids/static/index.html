@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b32"><title>OT Sentinel · Laboratoire IDS</title>
+  <link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Aller au contenu</a>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">S</span><div>OT Sentinel<small>INDUSTRIAL SECURITY LAB</small></div></div>
+    <div class="workspace"><span class="live-dot"></span> Projet 06 <span class="workspace-label">LOCAL</span></div>
+    <div class="nav-label">ESPACE D'ANALYSE</div>
+    <nav aria-label="Navigation principale">
+      <button data-view="overview" class="nav-button active"><span>◫</span> Vue d'ensemble</button>
+      <button data-view="alerts" class="nav-button"><span>◇</span> Centre d'alertes <b id="nav-count">0</b></button>
+      <button data-view="data" class="nav-button"><span>▤</span> Données & entraînement</button>
+      <button data-view="models" class="nav-button"><span>⌁</span> Évaluation des modèles</button>
+      <button data-view="audit" class="nav-button"><span>☷</span> Journal d'exécution</button>
+    </nav>
+    <div class="side-bottom"><div class="passive-icon">◎</div><strong>Observation passive</strong><p>Rejeu de traces uniquement.<br>Aucun paquet envoyé au réseau OT.</p><span class="version">PROTOTYPE ACADÉMIQUE · v0.8</span></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar"><div><span class="breadcrumb">Laboratoire /</span> <span id="breadcrumb-current">Vue d'ensemble</span></div><div class="top-status"><span id="health-dot" class="dot muted"></span><span id="health">Chargement</span><span class="user-badge">SL</span><span>Session locale</span></div></header>
+    <div class="lab-banner"><span>ENVIRONNEMENT DE DÉMONSTRATION</span> Données ToN_IoT · Classification binaire · Aucune validation en production</div>
+    <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+    <div id="job-status" class="job-status hidden" role="status" aria-live="polite"></div>
+    <main id="content" tabindex="-1"><p>Connexion au laboratoire…</p></main>
+    <footer>OT Sentinel <span>Les scores sont des indications statistiques. La qualification reste humaine.</span><button id="refresh" class="text-button">Actualiser</button></footer>
+  </div>
+  <dialog id="detail-dialog" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
+</body>
+</html>
