@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Personne 1 — Comprendre l'atelier et ses risques</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #172b36; background: #f3f6f7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.6; }
+    a { color: #075e71; text-underline-offset: .18em; }
+    a:focus-visible { outline: 3px solid #edaa52; outline-offset: 3px; }
+    .wrap { max-width: 1000px; margin: auto; padding: 0 24px; }
+    header { background: #123a49; color: #fff; padding: 48px 0 42px; }
+    header .eyebrow { margin: 0 0 8px; color: #abe1dd; font-size: .84rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 0; max-width: 750px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; }
+    header p { max-width: 700px; margin: 18px 0 0; color: #dbeaec; }
+    main { padding-top: 32px; padding-bottom: 56px; }
+    section { background: #fff; border: 1px solid #dbe4e6; border-radius: 14px; padding: clamp(20px, 4vw, 34px); margin: 0 0 20px; box-shadow: 0 3px 16px #123a4908; }
+    h2 { margin: 0 0 14px; color: #123a49; font-size: 1.45rem; line-height: 1.25; }
+    h3 { margin: 22px 0 10px; font-size: 1.04rem; }
+    p { margin: 0 0 14px; }
+    p:last-child { margin-bottom: 0; }
+    .cycle { padding: 12px 16px; background: #e9f4f2; border-left: 4px solid #168476; border-radius: 6px; font-weight: 600; }
+    .architecture { display: grid; gap: 8px; max-width: 530px; margin: 26px auto 20px; text-align: center; }
+    .node { border: 1px solid #b5ced0; background: #f5faf9; border-radius: 9px; padding: 10px 14px; font-weight: 600; }
+    .node small { display: block; font-weight: 400; color: #49616a; }
+    .node.ot { background: #def0ec; border-color: #83bcb1; }
+    .node.action { background: #fff1df; border-color: #e8c489; }
+    .arrow { color: #47727b; font-size: 1.2rem; line-height: 1; }
+    .equipment { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+    .equipment .arrow { padding: 0 4px; }
+    .diagram-note { color: #52676f; font-size: .92rem; }
+    .table-scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+    th, td { padding: 11px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid #dbe4e6; }
+    th { background: #e9f1f2; color: #173f4b; font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+    .risk { font-weight: 700; white-space: nowrap; }
+    .high { color: #9c3f25; } .medium { color: #8b620c; } .low { color: #27705b; }
+    .note { background: #f0f5f8; border-left: 4px solid #397c9c; border-radius: 6px; padding: 14px 16px; }
+    footer { color: #52676f; font-size: .9rem; padding: 0 0 32px; }
+    @media (max-width: 620px) { .wrap { padding: 0 16px; } header { padding: 36px 0; } .equipment { grid-template-columns: 1fr; } .equipment .arrow { transform: rotate(90deg); } table { min-width: 600px; } }
+    @media print { :root { background: white; } header { background: white; color: #123a49; padding: 0 0 18px; } header .eyebrow, header p { color: #334d57; } main { padding: 0; } section { box-shadow: none; break-inside: avoid; padding: 15px 0; border: 0; border-top: 1px solid #cbd8db; border-radius: 0; } .table-scroll { overflow: visible; } table { font-size: .82rem; } footer { padding: 0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow">Projet IA et science des données · Personne 1</p>
+      <h1>Comprendre l'atelier et ses risques</h1>
+      <p>Une vue simple du fonctionnement d'une ligne industrielle fictive et des activités réseau qui pourraient la perturber.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section aria-labelledby="objectif">
+      <h2 id="objectif">Notre objectif</h2>
+      <p>Cette partie donne le <strong>contexte industriel</strong> nécessaire au projet : ce qui se passe dans un atelier, quelles communications sont importantes et ce que pourrait signifier une activité réseau suspecte. Nous utilisons une <strong>ligne de remplissage fictive</strong>. Ce document n'est pas l'audit de sécurité d'une usine réelle.</p>
+    </section>
+
+    <section aria-labelledby="fonctionnement">
+      <h2 id="fonctionnement">1. Comment fonctionne la ligne</h2>
+      <p>Une cuve contient un liquide. Un <strong>capteur</strong> mesure son niveau. Un <strong>automate (PLC)</strong> lit cette mesure et commande une <strong>pompe</strong> et une <strong>vanne</strong> pour remplir des contenants. L'opérateur surveille les mesures et les alarmes sur un écran <strong>SCADA/HMI</strong> et peut ajuster la conduite de la ligne.</p>
+      <p class="cycle">Mesure du capteur → décision du PLC → action de la pompe ou de la vanne → affichage pour l'opérateur. Le cycle se répète pendant la production.</p>
+
+      <div class="architecture" role="img" aria-label="Le réseau de l'entreprise passe par un pare-feu, une DMZ et un second pare-feu avant la supervision SCADA/HMI et le PLC. Un capteur envoie la mesure au PLC, qui commande la pompe et la vanne.">
+        <div class="node">Réseau de l'entreprise <small>IT</small></div>
+        <div class="arrow" aria-hidden="true">↓</div>
+        <div class="node">Pare-feu</div>
+        <div class="arrow" aria-hidden="true">↓</div>
+        <div class="node">DMZ <small>Zone d'échange</small></div>
+        <div class="arrow" aria-hidden="true">↓</div>
+        <div class="node">Pare-feu</div>
+        <div class="arrow" aria-hidden="true">↓</div>
+        <div class="node ot">SCADA / HMI <small>Écran de supervision</small></div>
+        <div class="arrow" aria-hidden="true">↕</div>
+        <div class="node ot">PLC <small>Automate de commande</small></div>
+        <div class="equipment">
+          <div class="node action">Capteur <small>Niveau de la cuve</small></div>
+          <div class="arrow" aria-hidden="true">→ PLC →</div>
+          <div class="node action">Actionneurs <small>Pompe et vanne</small></div>
+        </div>
+      </div>
+      <p class="diagram-note">Les flèches représentent le fonctionnement général, pas des connexions ouvertes à tous. Les pare-feu limitent les communications entre zones.</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th scope="col">Élément</th><th scope="col">Pourquoi il compte</th></tr></thead>
+        <tbody>
+          <tr><td>SCADA/HMI</td><td>L'opérateur doit voir des informations fiables et suivre la production.</td></tr>
+          <tr><td>PLC</td><td>Il prend les décisions de commande qui font fonctionner la ligne.</td></tr>
+          <tr><td>Capteur</td><td>Sa mesure indique au PLC si la cuve est trop pleine ou trop vide.</td></tr>
+          <tr><td>Pompe et vanne</td><td>Elles agissent physiquement sur le remplissage.</td></tr>
+          <tr><td>DMZ et pare-feu</td><td>Ils évitent qu'un ordinateur de bureau communique librement avec les équipements de l'atelier.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section aria-labelledby="situations">
+      <h2 id="situations">2. Qu'est-ce qui pourrait mal se passer ?</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th scope="col">Situation possible</th><th scope="col">Ce qui se passe dans la ligne</th></tr></thead>
+        <tbody>
+          <tr><td>Un ordinateur recherche les équipements du réseau OT (<strong>scan</strong>).</td><td>Il découvre des cibles possibles ; la production n'est pas encore modifiée.</td></tr>
+          <tr><td>Un compte d'opérateur est volé.</td><td>Une personne non autorisée peut essayer d'utiliser l'écran de supervision.</td></tr>
+          <tr><td>Une commande envoyée au PLC est modifiée.</td><td>La pompe ou la vanne peut agir au mauvais moment.</td></tr>
+          <tr><td>La supervision reçoit trop de trafic (<strong>déni de service</strong>).</td><td>L'opérateur peut perdre temporairement la vue sur la ligne.</td></tr>
+          <tr><td>Une mesure affichée est fausse.</td><td>L'opérateur peut croire que le niveau de la cuve est normal alors qu'il ne l'est pas.</td></tr>
+          <tr><td>Un logiciel malveillant passe du réseau IT vers l'OT.</td><td>Des postes de supervision peuvent devenir indisponibles.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section aria-labelledby="risques">
+      <h2 id="risques">3. Carte simple des risques</h2>
+      <p>Ces niveaux sont <strong>illustratifs</strong> : « élevé » indique un effet possible important sur la production ; « moyen », une perturbation ou une perte de visibilité ; « faible », surtout une préparation d'attaque sans effet immédiat. Ce ne sont pas des mesures calculées sur une usine.</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th scope="col">À protéger</th><th scope="col">Menace</th><th scope="col">Conséquence</th><th scope="col">Niveau</th></tr></thead>
+        <tbody>
+          <tr><td>PLC, pompe et vanne</td><td>Commande modifiée</td><td>Production arrêtée ou remplissage incorrect</td><td><span class="risk high">Élevé</span></td></tr>
+          <tr><td>SCADA/HMI</td><td>Compte volé</td><td>Utilisation sans autorisation</td><td><span class="risk high">Élevé</span></td></tr>
+          <tr><td>Supervision</td><td>Déni de service</td><td>Perte temporaire de visibilité</td><td><span class="risk medium">Moyen</span></td></tr>
+          <tr><td>Mesures du capteur</td><td>Valeur falsifiée</td><td>Mauvaise décision de l'opérateur</td><td><span class="risk medium">Moyen</span></td></tr>
+          <tr><td>Réseau OT</td><td>Scan</td><td>Découverte des équipements</td><td><span class="risk low">Faible</span></td></tr>
+          <tr><td>Frontière IT/OT</td><td>Propagation d'un logiciel malveillant</td><td>Perturbation de plusieurs postes OT</td><td><span class="risk high">Élevé</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section aria-labelledby="ia">
+      <h2 id="ia">4. Lien avec notre travail en IA</h2>
+      <p class="note">Notre équipe analyse un <strong>jeu de données public de flux réseau ToN_IoT</strong> pour repérer des comportements suspects. Ce jeu de données <strong>ne provient pas de la ligne de remplissage du schéma</strong>. Un scan détecté peut suggérer une recherche de cibles comme les PLC ; il ne prouve pas qu'un automate a été attaqué.</p>
+      <p>Personne 1 fournit cette interprétation et les priorités à surveiller. La préparation des données, l'entraînement et la sélection du modèle sont des travaux séparés.</p>
+    </section>
+  </main>
+  <footer class="wrap">Version HTML autonome · <a href="README.md">Version Markdown</a> · <a href="../../docs/07-cartographie-des-menaces.md">Cartographie détaillée du projet</a></footer>
+</body>
+</html>
