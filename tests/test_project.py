@@ -28,7 +28,7 @@ def corpus(tmp_path_factory):
             rows.append(dict(duration=float(rng.uniform(.01, 10)), src_bytes=packets*54, dst_bytes=packets*20,
                 missed_bytes=0, src_pkts=packets, src_ip_bytes=packets*70, dst_pkts=packets//2,
                 dst_ip_bytes=packets*32, dst_port=502 if i%2 else 80, proto="tcp", service="modbus" if i%2 else "http",
-                conn_state="SF", label=attack, type="dos" if attack else "normal",
+                conn_state="SF", dns_query="-", label=attack, type="dos" if attack else "normal",
                 src_ip=f"10.0.{group}.1", dst_ip=f"10.0.{group}.2"))
     path = root / "fixture.csv"
     pd.DataFrame(rows).to_csv(path, index=False)
@@ -95,9 +95,53 @@ def test_threshold_target_and_metrics(corpus):
     assert r['reload_predictions_identical']
     assert r['reload_scores_equivalent']
     assert r['reload_max_score_delta'] <= 1e-12
-    assert len(r['models'])==2
+    assert [m['name'] for m in r['models']]==['Régression logistique','Arbre de référence','Forêt aléatoire','Gradient boosting']
     assert sum(sum(row) for row in r['test']['confusion_matrix'])==r['test']['n']
-    assert all(m['training_seconds']>0 for m in r['models'])
+    assert all(m['training_seconds']>0 and m['batch_inference_us_per_flow']>0 for m in r['models'])
+    assert r['test']['false_negatives']==r['test']['confusion_matrix'][1][0]
+    assert 0<=r['test']['accuracy']<=1
+    assert set(r['feature_importance'])==set(FEATURES)
+
+
+def test_eda_profile_and_reports(corpus):
+    from otids.eda import explore
+    from otids.reports import eda_markdown, evaluation_markdown
+    profile=explore(corpus[1])
+    assert profile['rows']==1200 and profile['classes']['attaque']==400 and profile['classes']['types']=={'normal':800,'dos':400}
+    columns=profile['column_profile']
+    assert columns['src_ip']['role']=='séparation' and columns['label']['role']=='cible' and columns['duration']['role']=='variable'
+    assert columns['dns_query']['placeholders']==1200 and columns['dns_query']['role']=='exclue'
+    assert profile['median_by_type']['dos']['src_pkts']>profile['median_by_type']['normal']['src_pkts']
+    assert profile['industrial_ports']['Modbus/TCP (502)']==600 and profile['industrial_ports']['DNP3 (20000)']==0
+    eda=eda_markdown(profile,corpus[3])
+    assert '`dns_query`' in eda and 'Classes et déséquilibre' in eda and 'Protocoles industriels' in eda
+    evaluation=evaluation_markdown(corpus[5])
+    assert corpus[5]['selected_model'] in evaluation and 'faux négatifs' in evaluation
+
+
+def test_risk_coverage_follows_threat_map():
+    from otids.reports import risk_coverage
+    from otids.threats import CORPUS_THREATS, RISKS
+    assert all(risk in RISKS for *_, risk in CORPUS_THREATS.values())
+    rows,unproven=risk_coverage({'password':{'support':100,'alerts':99,'alert_rate':.99},'ransomware':{'support':3,'alerts':3,'alert_rate':1.0}})
+    by_risk={row[0].split()[0]:row[2] for row in rows}
+    assert 'Aucun équivalent' in by_risk['R03'] and 'effectif insuffisant' in by_risk['R04'] and '99/100' in by_risk['R06']
+    # R03 has no corpus equivalent, R04 only an insufficient sample: neither counts as detection evidence.
+    assert unproven==['R03','R04']
+
+
+def test_predict_handoff(corpus):
+    from otids.predict import predict
+    frame=corpus[2]
+    one=predict(frame[FEATURES].iloc[0].to_dict(),model_dir=corpus[4])
+    assert len(one)==1 and one[0]['prediction'] in {'attaque','normal'} and one[0]['model_id']=='a'*32
+    # Extra columns such as label/type are ignored, not used for scoring.
+    batch=predict(frame.head(5),model_dir=corpus[4],explain=False)
+    assert [r['score'] for r in batch]==[r['score'] for r in predict(frame[FEATURES].head(5).to_dict('records'),model_dir=corpus[4],explain=False)]
+    with pytest.raises(ValueError,match='Colonnes absentes'):
+        predict({'duration':1.0},model_dir=corpus[4])
+    with pytest.raises(ValueError):
+        predict({**frame[FEATURES].iloc[0].to_dict(),'dst_port':70000},model_dir=corpus[4])
 
 
 def test_corrupt_artifact_is_rejected(corpus,tmp_path):
@@ -105,6 +149,23 @@ def test_corrupt_artifact_is_rejected(corpus,tmp_path):
     shutil.copytree(corpus[4],tmp_path/'model')
     with (tmp_path/'model/model.joblib').open('ab') as f:f.write(b'changed')
     with pytest.raises(ValueError,match='empreinte'):Detector(tmp_path/'model')
+
+
+def test_all_candidates_kept_and_hash_checked(corpus,tmp_path):
+    import shutil
+    from otids.ml import slug
+    from otids.predict import predict
+    report=corpus[5];flows=corpus[2][FEATURES].head(3).to_dict('records')
+    for m in report['models']:
+        d=Detector(corpus[4],candidate=slug(m['name']))
+        assert d.bundle['model_name']==m['name'] and d.bundle['threshold']==m['threshold']
+        assert predict(flows,model_dir=corpus[4],candidate=slug(m['name']))[0]['model_name']==m['name']
+    best=Detector(corpus[4],candidate=slug(report['selected_model']))
+    assert np.allclose([r['score'] for r in best.predict(flows)],[r['score'] for r in Detector(corpus[4]).predict(flows)],rtol=0,atol=1e-12)
+    shutil.copytree(corpus[4],tmp_path/'model')
+    with (tmp_path/'model/candidates/foret-aleatoire.joblib').open('ab') as f:f.write(b'changed')
+    with pytest.raises(ValueError,match='empreinte'):Detector(tmp_path/'model',candidate='foret-aleatoire')
+    with pytest.raises(ValueError,match='introuvable'):Detector(corpus[4],candidate='inconnu')
 
 
 def test_unknown_categories_still_predict(corpus):

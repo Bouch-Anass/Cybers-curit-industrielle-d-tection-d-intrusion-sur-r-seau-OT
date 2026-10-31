@@ -6,16 +6,16 @@ Ce README sert de point d'entrée et de suivi vivant du projet. Il est mis à jo
 
 ## État actuel
 
-**Dernière mise à jour : 12 octobre 2026**
+**Dernière mise à jour : 31 octobre 2026**
 
 | Élément | Situation |
 | --- | --- |
-| Étape actuelle | Prototype local fonctionnel : jalon de travail 80 %, selon les critères de `evidence/milestone-80.json` |
-| Livrables disponibles | Application, API, pipeline ML, tests, captures et enregistrements d'exécution |
+| Étape actuelle | Prototype local fonctionnel ; volet ML complété : rapport d'exploration, comparaison de quatre modèles, rapport d'évaluation et fonction `predict()` |
+| Livrables disponibles | Application, API, pipeline ML, tests, captures et enregistrements d'exécution ; cartographie des menaces et bonnes pratiques de sécurisation |
 | Implémentation | Python / scikit-learn / FastAPI, interface web en français, SQLite local |
 | Données et modèles | CSV ToN_IoT officiel et modèle entraîné disponibles localement ; fichiers volumineux exclus de Git |
-| Résultats expérimentaux | 19 384 flux de test ; F1 0,934 ; rappel 99,8 % ; faux positifs 33,9 % : cible opérationnelle non atteinte |
-| Prochaine étape | Réduire les faux positifs avec une nouvelle validation ; compléter authentification et déploiement isolé |
+| Résultats expérimentaux | 19 384 flux de test ; gradient boosting retenu sur validation ; F1 0,926 ; rappel 99,8 % ; faux positifs 38,2 % (4,3 % sur validation) : cible opérationnelle non atteinte |
+| Prochaine étape | Remplacer la validation unique par une validation croisée par groupes pour la sélection et le seuil ; compléter authentification et déploiement isolé |
 
 La présence d'un document indique qu'il est disponible pour revue ; elle ne signifie pas que ses propositions ont été validées ou implémentées.
 
@@ -43,6 +43,13 @@ Lire les documents dans l'ordre suivant pour passer du besoin à la conception.
 | [05 - Architecture v0.1](week%201/05-architecture-v0.1.pdf) | Composants, interfaces, API proposée, déploiement logique et tests envisagés |
 | [06 - Modèle de données et ML v0.1](week%201/06-modele-donnees-et-ml-v0.1.pdf) | Modèle conceptuel, dictionnaire de données, gouvernance des artefacts et prévention des fuites train/test |
 
+## Documentation : menaces et sécurisation
+
+| Document | Contenu |
+| --- | --- |
+| [07 - Cartographie des menaces](docs/07-cartographie-des-menaces.md) | Architecture de référence (zones et conduits), inventaire des actifs, matrice des flux autorisés, 10 scénarios d'attaque, registre des risques, correspondance ATT&CK for ICS v20, couverture du corpus ToN_IoT et angles morts de la détection par flux |
+| [08 - Bonnes pratiques de sécurisation](docs/08-bonnes-pratiques-securisation.md) | Mesures de défense en profondeur par couche, rattachées aux risques et à l'IEC 62443, réponse aux incidents et feuille de route |
+
 ## Lancer le prototype
 
 Sur cette machine, depuis le dossier du projet :
@@ -66,6 +73,29 @@ Dans l'interface : **Données & entraînement → Importer → Entraîner → É
 .\.venv\Scripts\python.exe -m pytest -q --junitxml=evidence/runs/automated-tests.xml
 # Exporter les preuves de la session locale, serveur démarré
 .\.venv\Scripts\python.exe scripts/collect_evidence.py
+# Pipeline ML hors application : exploration, comparaison, évaluation et export dans artifacts/ids_model/
+.\.venv\Scripts\python.exe scripts/train_model.py
+```
+
+Le script produit `eda.md` (rapport d'exploration), `evaluation.md` (comparaison et résultats sur test), `model.joblib` et `report.json`. L'intégration utilise `from otids.predict import predict`, puis `predict(flux)` sur un dictionnaire, une liste ou un DataFrame. Chaque flux est validé avant le calcul du score.
+
+## Notebooks d'entraînement
+
+Le dossier [notebooks/](notebooks/) reprend la démarche pas à pas, avec graphiques et commentaires. Chaque notebook est autonome : il n'importe que pandas, scikit-learn et matplotlib, jamais le paquet `otids`.
+
+| Notebook | Contenu |
+| --- | --- |
+| [00 - Exploration des données](notebooks/00_exploration_des_donnees.ipynb) | Classes, valeurs manquantes, distributions, corrélations, doublons, paires d'hôtes, protocoles industriels |
+| [01 - Régression logistique](notebooks/01_regression_logistique.ipynb) | Préparation, entraînement, choix du seuil sur validation, coefficients |
+| [02 - Arbre de décision](notebooks/02_arbre_de_decision.ipynb) | Idem, avec l'arbre et ses règles |
+| [03 - Forêt aléatoire](notebooks/03_foret_aleatoire.ipynb) | Idem, avec l'effet du nombre d'arbres et l'importance par permutation |
+| [04 - Gradient boosting](notebooks/04_gradient_boosting.ipynb) | Idem, avec la courbe de perte et l'arrêt anticipé |
+| [05 - Comparaison et test final](notebooks/05_comparaison_et_test_final.ipynb) | Sélection sur validation, ouverture unique du test, analyse des faux positifs |
+
+Exécuter 01 à 04 avant 05 : chaque notebook de modèle enregistre son modèle dans `artifacts/notebooks/`, et le notebook 05 les recharge. Avec la même graine, les partitions, les seuils et les métriques sont identiques à ceux de `scripts/train_model.py`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r notebooks/requirements.txt
 ```
 
 ## Architecture implémentée
@@ -148,6 +178,23 @@ Modèle à copier pour la prochaine entrée :
 ```
 
 ## Journal d'avancement
+
+### 2026-10-31 - Cartographie des menaces et bonnes pratiques
+
+- Réalisé : [07 - Cartographie des menaces](docs/07-cartographie-des-menaces.md) et [08 - Bonnes pratiques de sécurisation](docs/08-bonnes-pratiques-securisation.md). Ces documents complètent les livrables 1 et 6 du cadrage : inventaire, flux autorisés, registre des risques, identifiants ATT&CK et recommandations, absents des documents de la semaine 1.
+- Vérification / résultats : identifiants vérifiés sur ATT&CK for ICS v20 le 31 octobre 2026 ; certaines techniques ont changé d'identifiant (T0855 → T1692.001, T0856 → T1692.002, T0812 → T1694.001, T0857 → T1693.001). Taux de détection par type tirés de l'exécution `02cb8a5c1b67`. Le corpus ne contient aucun flux vers le port 502.
+- Décisions : architecture de référence fictive (ligne de remplissage) ; échelle de risque vraisemblance × impact sur 4 niveaux ; refus par défaut entre zones.
+- Limites / blocages : les scénarios sur protocoles industriels (S3, S7, S10) n'ont pas d'équivalent dans ToN_IoT ; la gravité par criticité d'actif et la règle sur la matrice des flux sont proposées, pas implémentées.
+- Adaptation du volet ML : le rapport d'évaluation relie chaque type d'attaque à sa menace, sa technique ATT&CK et son risque (`otids/threats.py`), et indique la couverture du registre des risques. Sur l'exécution `02cb8a5c1b67`, les risques élevés R03 (commande Modbus) et R04 (rançongiciel) n'ont aucune preuve de détection sur test. Le rapport d'exploration compte les flux vers les ports industriels (0 vers Modbus 502).
+- Suite : faire valider l'architecture et les cotations par l'équipe ; implémenter la règle sur la matrice des flux et la gravité par actif dans le prototype.
+
+### 2026-10-31 - Volet ML : exploration, comparaison et remise du modèle
+
+- Réalisé : rapport d'exploration automatique sur les 44 colonnes brutes (`otids/eda.py`) ; comparaison de la régression logistique, de l'arbre de référence, de la forêt aléatoire et du gradient boosting (`HistGradientBoostingClassifier` de scikit-learn, même famille que XGBoost, sans dépendance ajoutée) ; rapport d'évaluation en français (`otids/reports.py`) ; script `scripts/train_model.py` ; fonction `predict()` (`otids/predict.py`).
+- Vérification / résultats : 18 tests réussis ; CSV officiel retéléchargé, empreinte identique à `evidence/dataset-source.json`. Sur validation, les quatre modèles atteignent FPR ≤ 5 % ; forêt et gradient boosting sont quasi à égalité (rappel 99,7 % contre 99,8 %). Test : rappel 99,8 %, précision 86,3 %, FPR 38,2 %. Le FPR de test est supérieur à celui de la forêt aléatoire retenue le 12 octobre (33,9 %), mais aucun choix n'a été modifié après lecture du test.
+- Décisions : règle de sélection inchangée ; importance des variables par permutation sur validation, applicable à tous les modèles ; métriques complétées par l'accuracy, les faux négatifs et les attaques manquées par type.
+- Limites / blocages : la validation (1 763 flux normaux, 188 paires d'hôtes) ne prédit pas le FPR de test et ne départage pas les deux meilleurs modèles ; seulement 5 flux `backdoor` dans le test, tous manqués ; aucun `ransomware` dans le test (1 414 flux après nettoyage, tous sur des paires d'hôtes affectées à train ou validation).
+- Suite : validation croisée par groupes (`GroupKFold`) sur train + validation pour la sélection et le seuil, sans réutiliser le test pour décider.
 
 ### 2026-10-12 - Prototype local et preuves d'exécution
 
