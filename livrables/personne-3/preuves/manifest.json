@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-11-02T15:43:18.552+00:00",
+  "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+  "files": {
+    "01-sans-modele.jpg": {
+      "bytes": 66759,
+      "sha256": "2665c377fd98dd7d446ca296188ace5956277db6f9642e1122289164aaf352b5"
+    },
+    "02-modele-recu.jpg": {
+      "bytes": 74095,
+      "sha256": "17c4c69df6b7414177922c594ac83c0abceae912b6362739083ae867dfd89ec8"
+    },
+    "03-rejeu.jpg": {
+      "bytes": 124557,
+      "sha256": "98f9092603cb7838373f14a8372c69830c7e4c9dbdb297ceb4ce1e443f3654c3"
+    },
+    "04-explication-alerte.jpg": {
+      "bytes": 65270,
+      "sha256": "719ef13cecedd36db2cfee8b6f1518f8c1406de53eb81b948d59adf14c2fdb05"
+    },
+    "05-qualification.jpg": {
+      "bytes": 67124,
+      "sha256": "80915f18ef8e676493c2aee65cf72a8852b8d735c29e452a7ac39a648401e171"
+    },
+    "06-filtre.jpg": {
+      "bytes": 64621,
+      "sha256": "0512fcbe0232af8b50854aab7f33ef1fd081e7b15c7a5dba2873decb5e871ae7"
+    },
+    "07-securite-integration.jpg": {
+      "bytes": 256848,
+      "sha256": "1e399e02961791f4e2db42e9bc4c0aa02bde45dc6766020c4ae55333d7650b28"
+    },
+    "08-journal.jpg": {
+      "bytes": 127192,
+      "sha256": "c832f53a26c50fea829a45f5b29bfb56cf77f62a26a31dae2eadb4298755e626"
+    },
+    "09-securite-apercu.jpg": {
+      "bytes": 43268,
+      "sha256": "d743d333f17838d220b99008898b9b4de5e28ad340e927e6708429986e8f80bb"
+    },
+    "alerts.csv": {
+      "bytes": 8312,
+      "sha256": "a143e33a0def43ad89a49ea5f98e17048a456df29d7489516af4460dfdb23eab"
+    },
+    "alerts.json": {
+      "bytes": 68914,
+      "sha256": "dfa28a33e176c55fb8338182f34c63c779a838101c33567e51f6a1111e214fa1"
+    },
+    "api-checks.json": {
+      "bytes": 1371,
+      "sha256": "5ed513e8244c7c59a2300f5cee1f9eef8d9b7978f355ac5db730e7dc244c7b35"
+    },
+    "session.json": {
+      "bytes": 109820,
+      "sha256": "c7e582e23ecba9357798121cb02f9e62acea91fec7ee8f0ae36cc2eb29505e4e"
+    },
+    "tests.log": {
+      "bytes": 656,
+      "sha256": "5ce56e4081e1d72917d83f3f14cdf9928580c2e66bb34af889d1c58c40b8e809"
+    },
+    "tests.xml": {
+      "bytes": 3205,
+      "sha256": "9c453649b951c0ca06ecb96edf2b91590d7d0853158fe8031776c1adf064ce7b"
+    },
+    "triage.json": {
+      "bytes": 2100,
+      "sha256": "b79b61b6f73309bfd820ff2a410fe29446a63ceabc41db08cb0fd3e65126eabb"
+    }
+  }
+}

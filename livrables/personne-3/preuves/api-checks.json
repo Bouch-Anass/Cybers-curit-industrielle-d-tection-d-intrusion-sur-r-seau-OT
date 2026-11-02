@@ -1,0 +1,58 @@
+{
+  "recorded_at": "2026-11-02T15:43:18.517+00:00",
+  "base_url": "http://127.0.0.1:8766",
+  "checks": [
+    {
+      "check": "Service vivant",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "Modèle actif disponible",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "check": "Écriture sans en-tête local refusée",
+      "status": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "check": "Origine extérieure refusée",
+      "status": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "check": "Host extérieur refusé",
+      "status": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "check": "Flux invalide refusé",
+      "status": 422,
+      "expected": 422,
+      "passed": true
+    },
+    {
+      "check": "Modification de seuil non exposée",
+      "status": 404,
+      "expected": 404,
+      "passed": true
+    },
+    {
+      "check": "Politique CSP et anti-sniffing présentes",
+      "passed": true
+    },
+    {
+      "check": "Modèle de Personne 2 intégré sans modifier seuil ni décisions",
+      "passed": true
+    }
+  ],
+  "all_passed": true,
+  "scope": "Essais HTTP sur le laboratoire local. Ne constituent pas un audit réseau ou une certification."
+}

@@ -1,0 +1,2562 @@
+{
+  "items": [
+    {
+      "id": 73,
+      "event_id": 100,
+      "created": "2026-11-02T15:36:46.569+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999825739517014,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "src_pkts",
+          "value": 4,
+          "normal_reference": 120.0,
+          "score_delta": 0.0008735525367578045
+        },
+        {
+          "feature": "dst_port",
+          "value": 89,
+          "normal_reference": 1510.0,
+          "score_delta": 0.00013465010255064858
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00012994666431165314
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 72,
+      "event_id": 99,
+      "created": "2026-11-02T15:36:46.476+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999867554555107,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00028520041995550027
+        },
+        {
+          "feature": "src_pkts",
+          "value": 2,
+          "normal_reference": 120.0,
+          "score_delta": 0.00015979494874984734
+        },
+        {
+          "feature": "dst_port",
+          "value": 35,
+          "normal_reference": 1510.0,
+          "score_delta": 5.144365145259844e-05
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 71,
+      "event_id": 98,
+      "created": "2026-11-02T15:36:46.369+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999858714715184,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 55,
+          "normal_reference": 1510.0,
+          "score_delta": 0.0001812897243569367
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00011102224131953609
+        },
+        {
+          "feature": "src_pkts",
+          "value": 4,
+          "normal_reference": 120.0,
+          "score_delta": 0.00011029987062405322
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 70,
+      "event_id": 97,
+      "created": "2026-11-02T15:36:46.274+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999532337918621,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.020694806493676166
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.009722221984755808
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 44,
+          "normal_reference": 4800.0,
+          "score_delta": 0.0006458400795189556
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "scanning"
+    },
+    {
+      "id": 69,
+      "event_id": 96,
+      "created": "2026-11-02T15:36:46.182+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9998646654480533,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9220084077323248
+        },
+        {
+          "feature": "src_pkts",
+          "value": 3,
+          "normal_reference": 120.0,
+          "score_delta": 0.0027914603185213993
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 452,
+          "normal_reference": 4800.0,
+          "score_delta": 0.0011941140212162749
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 68,
+      "event_id": 95,
+      "created": "2026-11-02T15:36:46.057+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.999503680163559,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9675285458643967
+        },
+        {
+          "feature": "src_pkts",
+          "value": 5,
+          "normal_reference": 120.0,
+          "score_delta": 0.03190403849876333
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 3440,
+          "normal_reference": 0.0,
+          "score_delta": 0.013685153696184948
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 67,
+      "event_id": 94,
+      "created": "2026-11-02T15:36:45.964+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999917499968192,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 38,
+          "normal_reference": 1510.0,
+          "score_delta": 0.0007900649348396849
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00012648514007762568
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00010001669573456162
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 66,
+      "event_id": 93,
+      "created": "2026-11-02T15:36:45.872+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9998433557311892,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.855459070557978
+        },
+        {
+          "feature": "src_pkts",
+          "value": 11,
+          "normal_reference": 120.0,
+          "score_delta": 0.004408594145535627
+        },
+        {
+          "feature": "duration",
+          "value": 10.986582,
+          "normal_reference": 0.217078,
+          "score_delta": 0.0004814971132138801
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 65,
+      "event_id": 92,
+      "created": "2026-11-02T15:36:45.775+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999917499968192,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 39,
+          "normal_reference": 1510.0,
+          "score_delta": 0.000872128639126668
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00015103518729264742
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00010001669573456162
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 64,
+      "event_id": 91,
+      "created": "2026-11-02T15:36:45.664+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999197937925091,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9469142918658058
+        },
+        {
+          "feature": "src_pkts",
+          "value": 5,
+          "normal_reference": 120.0,
+          "score_delta": 0.0028115920907342273
+        },
+        {
+          "feature": "duration",
+          "value": 0.004922,
+          "normal_reference": 0.217078,
+          "score_delta": 0.0007455155268369928
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "password"
+    },
+    {
+      "id": 63,
+      "event_id": 90,
+      "created": "2026-11-02T15:36:45.573+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9998010636498034,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8844169296449955
+        },
+        {
+          "feature": "src_pkts",
+          "value": 8,
+          "normal_reference": 120.0,
+          "score_delta": 0.022092095996299133
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 1640,
+          "normal_reference": 0.0,
+          "score_delta": 0.002039136393267804
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 62,
+      "event_id": 88,
+      "created": "2026-11-02T15:36:45.369+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9987535919578968,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.024250208317587618
+        },
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.005263902903495876
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 52,
+          "normal_reference": 4800.0,
+          "score_delta": -0.0009396411143611783
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 61,
+      "event_id": 87,
+      "created": "2026-11-02T15:36:45.276+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999898045550022,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00022558826272356391
+        },
+        {
+          "feature": "src_pkts",
+          "value": 2,
+          "normal_reference": 120.0,
+          "score_delta": 0.00012301257443392277
+        },
+        {
+          "feature": "dst_port",
+          "value": 44,
+          "normal_reference": 1510.0,
+          "score_delta": 9.185250227239372e-05
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 60,
+      "event_id": 84,
+      "created": "2026-11-02T15:36:44.977+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999596780986474,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.004451422337133026
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.0033577620196361124
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 44,
+          "normal_reference": 4800.0,
+          "score_delta": 0.0005568975281817767
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "scanning"
+    },
+    {
+      "id": 59,
+      "event_id": 83,
+      "created": "2026-11-02T15:36:44.868+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9962578790617147,
+      "severity": "high",
+      "status": "false_positive",
+      "protocol": "udp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "duration",
+          "value": 0.004513,
+          "normal_reference": 0.217078,
+          "score_delta": 0.9919915429309276
+        },
+        {
+          "feature": "dst_port",
+          "value": 53,
+          "normal_reference": 1510.0,
+          "score_delta": 0.6466201393613278
+        },
+        {
+          "feature": "conn_state",
+          "value": "SF",
+          "normal_reference": "S0",
+          "score_delta": 0.4088986914954842
+        }
+      ],
+      "version": 3,
+      "service": "dns",
+      "source": "replay",
+      "truth": "normal"
+    },
+    {
+      "id": 58,
+      "event_id": 80,
+      "created": "2026-11-02T15:36:44.573+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9998476795309101,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9370489450074069
+        },
+        {
+          "feature": "src_pkts",
+          "value": 8,
+          "normal_reference": 120.0,
+          "score_delta": 0.009474239430570353
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 1872,
+          "normal_reference": 0.0,
+          "score_delta": 0.0014087461964559234
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 57,
+      "event_id": 77,
+      "created": "2026-11-02T15:36:44.268+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999543976831314,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9310117950082809
+        },
+        {
+          "feature": "src_pkts",
+          "value": 5,
+          "normal_reference": 120.0,
+          "score_delta": 0.002676244232531433
+        },
+        {
+          "feature": "src_bytes",
+          "value": 147,
+          "normal_reference": 0.0,
+          "score_delta": 0.00019957358794819857
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "password"
+    },
+    {
+      "id": 56,
+      "event_id": 76,
+      "created": "2026-11-02T15:36:44.174+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9980804691919998,
+      "severity": "high",
+      "status": "new",
+      "protocol": "udp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "duration",
+          "value": 0.006822,
+          "normal_reference": 0.217078,
+          "score_delta": 0.9968966782927353
+        },
+        {
+          "feature": "dst_port",
+          "value": 53,
+          "normal_reference": 1510.0,
+          "score_delta": 0.769981540181022
+        },
+        {
+          "feature": "conn_state",
+          "value": "SF",
+          "normal_reference": "S0",
+          "score_delta": 0.3982377355442258
+        }
+      ],
+      "version": 1,
+      "service": "dns",
+      "source": "replay",
+      "truth": "normal"
+    },
+    {
+      "id": 55,
+      "event_id": 75,
+      "created": "2026-11-02T15:36:44.068+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999867554555107,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.0002765119754645218
+        },
+        {
+          "feature": "src_pkts",
+          "value": 2,
+          "normal_reference": 120.0,
+          "score_delta": 0.00015979494874984734
+        },
+        {
+          "feature": "dst_port",
+          "value": 14,
+          "normal_reference": 1510.0,
+          "score_delta": 5.144365145259844e-05
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 54,
+      "event_id": 74,
+      "created": "2026-11-02T15:36:43.972+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9996388048986633,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.08018712020009089
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.03879209645841308
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 44,
+          "normal_reference": 4800.0,
+          "score_delta": 0.001633533105686702
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "scanning"
+    },
+    {
+      "id": 53,
+      "event_id": 73,
+      "created": "2026-11-02T15:36:43.865+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999586530859566,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8896978064854996
+        },
+        {
+          "feature": "src_pkts",
+          "value": 3,
+          "normal_reference": 120.0,
+          "score_delta": 0.0024388690894064924
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 386,
+          "normal_reference": 4800.0,
+          "score_delta": 0.00023581632956259924
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 52,
+      "event_id": 71,
+      "created": "2026-11-02T15:36:43.661+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999446879172171,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8979186101708218
+        },
+        {
+          "feature": "src_pkts",
+          "value": 5,
+          "normal_reference": 120.0,
+          "score_delta": 0.011819377192904046
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 12183,
+          "normal_reference": 0.0,
+          "score_delta": 0.0008087494908646242
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 51,
+      "event_id": 70,
+      "created": "2026-11-02T15:36:43.567+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999540011443986,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.009814669539370935
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.0016671571383485295
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 44,
+          "normal_reference": 4800.0,
+          "score_delta": 0.0002614121478657916
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "scanning"
+    },
+    {
+      "id": 50,
+      "event_id": 67,
+      "created": "2026-11-02T15:36:43.272+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9998209510208041,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8665129768176649
+        },
+        {
+          "feature": "src_pkts",
+          "value": 6,
+          "normal_reference": 120.0,
+          "score_delta": 0.018425251714705992
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 12183,
+          "normal_reference": 0.0,
+          "score_delta": 0.006791806049556426
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 49,
+      "event_id": 66,
+      "created": "2026-11-02T15:36:43.178+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9997457116048698,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9272318320780504
+        },
+        {
+          "feature": "src_pkts",
+          "value": 5,
+          "normal_reference": 120.0,
+          "score_delta": 0.012323809073008563
+        },
+        {
+          "feature": "conn_state",
+          "value": "S3",
+          "normal_reference": "S0",
+          "score_delta": 0.002480776103756077
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 48,
+      "event_id": 65,
+      "created": "2026-11-02T15:36:43.069+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9987535919578968,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.024250208317587618
+        },
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.005263902903495876
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 52,
+          "normal_reference": 4800.0,
+          "score_delta": -0.0009396411143611783
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 47,
+      "event_id": 64,
+      "created": "2026-11-02T15:36:42.976+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999917499968192,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 15,
+          "normal_reference": 1510.0,
+          "score_delta": 0.000872128639126668
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00010001669573456162
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 6.996508780954258e-05
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 46,
+      "event_id": 63,
+      "created": "2026-11-02T15:36:42.883+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.999962771662121,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.006801131564318386
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.001349724230121141
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 44,
+          "normal_reference": 4800.0,
+          "score_delta": 0.000250064142432449
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "scanning"
+    },
+    {
+      "id": 45,
+      "event_id": 62,
+      "created": "2026-11-02T15:36:42.760+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999182375113296,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9478692150003339
+        },
+        {
+          "feature": "src_pkts",
+          "value": 5,
+          "normal_reference": 120.0,
+          "score_delta": 0.0028659859924849984
+        },
+        {
+          "feature": "duration",
+          "value": 0.001866,
+          "normal_reference": 0.217078,
+          "score_delta": 0.0007439592456575106
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "password"
+    },
+    {
+      "id": 44,
+      "event_id": 61,
+      "created": "2026-11-02T15:36:42.669+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999540011443986,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.009814669539370935
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.0016671571383485295
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 44,
+          "normal_reference": 4800.0,
+          "score_delta": 0.0002614121478657916
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "scanning"
+    },
+    {
+      "id": 43,
+      "event_id": 59,
+      "created": "2026-11-02T15:36:42.467+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9997367466180181,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8045102481363924
+        },
+        {
+          "feature": "src_pkts",
+          "value": 12,
+          "normal_reference": 120.0,
+          "score_delta": 0.01646253587089197
+        },
+        {
+          "feature": "conn_state",
+          "value": "S3",
+          "normal_reference": "S0",
+          "score_delta": 0.0012638422392732274
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 42,
+      "event_id": 56,
+      "created": "2026-11-02T15:36:42.172+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9996346702716737,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8026572839198645
+        },
+        {
+          "feature": "src_pkts",
+          "value": 2,
+          "normal_reference": 120.0,
+          "score_delta": 0.015975438424602362
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 104,
+          "normal_reference": 4800.0,
+          "score_delta": 0.0006423718231165498
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 41,
+      "event_id": 55,
+      "created": "2026-11-02T15:36:42.064+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.996412757214871,
+      "severity": "high",
+      "status": "new",
+      "protocol": "udp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "duration",
+          "value": 0.001012,
+          "normal_reference": 0.217078,
+          "score_delta": 0.9921464210840839
+        },
+        {
+          "feature": "dst_port",
+          "value": 53,
+          "normal_reference": 1510.0,
+          "score_delta": 0.6370676808126632
+        },
+        {
+          "feature": "conn_state",
+          "value": "SF",
+          "normal_reference": "S0",
+          "score_delta": 0.39881080364309995
+        }
+      ],
+      "version": 1,
+      "service": "dns",
+      "source": "replay",
+      "truth": "normal"
+    },
+    {
+      "id": 40,
+      "event_id": 54,
+      "created": "2026-11-02T15:36:41.971+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9980804691919998,
+      "severity": "high",
+      "status": "new",
+      "protocol": "udp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "duration",
+          "value": 0.006387,
+          "normal_reference": 0.217078,
+          "score_delta": 0.9968966782927353
+        },
+        {
+          "feature": "dst_port",
+          "value": 53,
+          "normal_reference": 1510.0,
+          "score_delta": 0.769981540181022
+        },
+        {
+          "feature": "conn_state",
+          "value": "SF",
+          "normal_reference": "S0",
+          "score_delta": 0.3982377355442258
+        }
+      ],
+      "version": 1,
+      "service": "dns",
+      "source": "replay",
+      "truth": "normal"
+    },
+    {
+      "id": 39,
+      "event_id": 53,
+      "created": "2026-11-02T15:36:41.862+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9998603101363763,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.7147115923848455
+        },
+        {
+          "feature": "src_pkts",
+          "value": 3,
+          "normal_reference": 120.0,
+          "score_delta": 0.007434838910555852
+        },
+        {
+          "feature": "conn_state",
+          "value": "S1",
+          "normal_reference": "S0",
+          "score_delta": 0.00039703390132661553
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 38,
+      "event_id": 51,
+      "created": "2026-11-02T15:36:41.659+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9998962998128071,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8999759500163482
+        },
+        {
+          "feature": "src_pkts",
+          "value": 5,
+          "normal_reference": 120.0,
+          "score_delta": 0.011766736380743104
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 12183,
+          "normal_reference": 0.0,
+          "score_delta": 0.0017943291504677328
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 37,
+      "event_id": 50,
+      "created": "2026-11-02T15:36:41.565+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999234198197324,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8949620107358541
+        },
+        {
+          "feature": "src_pkts",
+          "value": 6,
+          "normal_reference": 120.0,
+          "score_delta": 0.01179810909541934
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 12183,
+          "normal_reference": 0.0,
+          "score_delta": 0.0008439980305846584
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 36,
+      "event_id": 47,
+      "created": "2026-11-02T15:36:41.270+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999163628913557,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9371176283678524
+        },
+        {
+          "feature": "src_pkts",
+          "value": 7,
+          "normal_reference": 120.0,
+          "score_delta": 0.010804035471758455
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 1308,
+          "normal_reference": 0.0,
+          "score_delta": 0.0007740683928210146
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 35,
+      "event_id": 45,
+      "created": "2026-11-02T15:36:41.068+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.7746225102700973,
+      "severity": "medium",
+      "status": "new",
+      "protocol": "udp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 53,
+          "normal_reference": 1510.0,
+          "score_delta": 0.769777019813379
+        },
+        {
+          "feature": "dst_pkts",
+          "value": 2,
+          "normal_reference": 0.0,
+          "score_delta": 0.6911563039330014
+        },
+        {
+          "feature": "conn_state",
+          "value": "SF",
+          "normal_reference": "S0",
+          "score_delta": 0.6722626132685959
+        }
+      ],
+      "version": 1,
+      "service": "dns",
+      "source": "replay",
+      "truth": "normal"
+    },
+    {
+      "id": 34,
+      "event_id": 44,
+      "created": "2026-11-02T15:36:40.973+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.19254857897449457,
+      "severity": "medium",
+      "status": "new",
+      "protocol": "udp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "proto",
+          "value": "udp",
+          "normal_reference": "tcp",
+          "score_delta": -0.8067574723371365
+        },
+        {
+          "feature": "dst_ip_bytes",
+          "value": 129,
+          "normal_reference": 0.0,
+          "score_delta": -0.7289881381613794
+        },
+        {
+          "feature": "src_bytes",
+          "value": 54,
+          "normal_reference": 0.0,
+          "score_delta": -0.28427329295445425
+        }
+      ],
+      "version": 1,
+      "service": "dns",
+      "source": "replay",
+      "truth": "normal"
+    },
+    {
+      "id": 33,
+      "event_id": 42,
+      "created": "2026-11-02T15:36:40.774+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9996556857863835,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.770270105903261
+        },
+        {
+          "feature": "src_pkts",
+          "value": 7,
+          "normal_reference": 120.0,
+          "score_delta": 0.009748670228346357
+        },
+        {
+          "feature": "duration",
+          "value": 14.837423,
+          "normal_reference": 0.217078,
+          "score_delta": 0.003762071316032345
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 32,
+      "event_id": 40,
+      "created": "2026-11-02T15:36:40.556+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9996329168974926,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 21,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8356184783307852
+        },
+        {
+          "feature": "src_bytes",
+          "value": 84,
+          "normal_reference": 0.0,
+          "score_delta": 0.00447720013389552
+        },
+        {
+          "feature": "src_pkts",
+          "value": 18,
+          "normal_reference": 120.0,
+          "score_delta": 0.0009409414427964391
+        }
+      ],
+      "version": 1,
+      "service": "ftp",
+      "source": "replay",
+      "truth": "password"
+    },
+    {
+      "id": 31,
+      "event_id": 39,
+      "created": "2026-11-02T15:36:40.464+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9997501091618108,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 21,
+          "normal_reference": 1510.0,
+          "score_delta": 0.6202638287713207
+        },
+        {
+          "feature": "src_pkts",
+          "value": 17,
+          "normal_reference": 120.0,
+          "score_delta": 0.0013845457463972366
+        },
+        {
+          "feature": "src_bytes",
+          "value": 84,
+          "normal_reference": 0.0,
+          "score_delta": 0.00031421908789308617
+        }
+      ],
+      "version": 1,
+      "service": "ftp",
+      "source": "replay",
+      "truth": "password"
+    },
+    {
+      "id": 30,
+      "event_id": 38,
+      "created": "2026-11-02T15:36:40.371+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9966298509168747,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9392802955771518
+        },
+        {
+          "feature": "src_pkts",
+          "value": 4,
+          "normal_reference": 120.0,
+          "score_delta": 0.014086722786198713
+        },
+        {
+          "feature": "dst_ip_bytes",
+          "value": 112,
+          "normal_reference": 0.0,
+          "score_delta": -0.0027812240580740166
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 29,
+      "event_id": 36,
+      "created": "2026-11-02T15:36:40.171+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999884460875467,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 33,
+          "normal_reference": 1510.0,
+          "score_delta": 0.0004982627294568553
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00048667098376886653
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00016584034685385163
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 28,
+      "event_id": 35,
+      "created": "2026-11-02T15:36:40.060+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999265463649305,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8390485391890495
+        },
+        {
+          "feature": "src_pkts",
+          "value": 6,
+          "normal_reference": 120.0,
+          "score_delta": 0.007488189566899339
+        },
+        {
+          "feature": "conn_state",
+          "value": "S3",
+          "normal_reference": "S0",
+          "score_delta": 0.0002897961308357955
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 27,
+      "event_id": 34,
+      "created": "2026-11-02T15:36:39.966+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999040644313107,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.7281286093796858
+        },
+        {
+          "feature": "src_pkts",
+          "value": 6,
+          "normal_reference": 120.0,
+          "score_delta": 0.0074657076332795835
+        },
+        {
+          "feature": "conn_state",
+          "value": "S3",
+          "normal_reference": "S0",
+          "score_delta": 0.00040905307378424904
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 26,
+      "event_id": 33,
+      "created": "2026-11-02T15:36:39.855+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999503914036628,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.008842044000177518
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.0021105653279532843
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 44,
+          "normal_reference": 4800.0,
+          "score_delta": 0.00037598011863682057
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "scanning"
+    },
+    {
+      "id": 25,
+      "event_id": 32,
+      "created": "2026-11-02T15:36:39.762+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999882034826851,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00026803444131451304
+        },
+        {
+          "feature": "src_pkts",
+          "value": 2,
+          "normal_reference": 120.0,
+          "score_delta": 0.00014232724606433322
+        },
+        {
+          "feature": "dst_port",
+          "value": 38,
+          "normal_reference": 1510.0,
+          "score_delta": 4.5819636725230595e-05
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 24,
+      "event_id": 30,
+      "created": "2026-11-02T15:36:39.561+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999488625231044,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.020011306535718698
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00721751068325871
+        },
+        {
+          "feature": "src_ip_bytes",
+          "value": 44,
+          "normal_reference": 4800.0,
+          "score_delta": 2.4682345970972186e-05
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "scanning"
+    },
+    {
+      "id": 23,
+      "event_id": 28,
+      "created": "2026-11-02T15:36:39.376+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999889612458699,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 75,
+          "normal_reference": 1510.0,
+          "score_delta": 0.0008693398881773895
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00020207877442313116
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00013382047063592584
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 22,
+      "event_id": 27,
+      "created": "2026-11-02T15:36:39.269+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999881588117145,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00048575917338045116
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00014354669780047846
+        },
+        {
+          "feature": "dst_port",
+          "value": 21,
+          "normal_reference": 1510.0,
+          "score_delta": 8.231584883211518e-05
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "password"
+    },
+    {
+      "id": 21,
+      "event_id": 26,
+      "created": "2026-11-02T15:36:39.160+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9913583019452876,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.12420908532077635
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.035318786017445314
+        },
+        {
+          "feature": "duration",
+          "value": 0.020836,
+          "normal_reference": 0.217078,
+          "score_delta": 0.026236290612205893
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 20,
+      "event_id": 22,
+      "created": "2026-11-02T15:36:38.771+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999228831382607,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8864578985076578
+        },
+        {
+          "feature": "src_pkts",
+          "value": 10,
+          "normal_reference": 120.0,
+          "score_delta": 0.013965290434521438
+        },
+        {
+          "feature": "src_bytes",
+          "value": 244,
+          "normal_reference": 0.0,
+          "score_delta": 0.0008040105519017127
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 19,
+      "event_id": 21,
+      "created": "2026-11-02T15:36:38.673+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.06623847979593,
+      "severity": "medium",
+      "status": "new",
+      "protocol": "udp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "proto",
+          "value": "udp",
+          "normal_reference": "tcp",
+          "score_delta": -0.9332314839699546
+        },
+        {
+          "feature": "dst_ip_bytes",
+          "value": 134,
+          "normal_reference": 0.0,
+          "score_delta": -0.20954604942491795
+        },
+        {
+          "feature": "dst_port",
+          "value": 53,
+          "normal_reference": 1510.0,
+          "score_delta": 0.0634507296279304
+        }
+      ],
+      "version": 1,
+      "service": "dns",
+      "source": "replay",
+      "truth": "normal"
+    },
+    {
+      "id": 18,
+      "event_id": 20,
+      "created": "2026-11-02T15:36:38.567+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999917499968192,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 48,
+          "normal_reference": 1510.0,
+          "score_delta": 0.000872128639126668
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00015103518729264742
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00010001669573456162
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 17,
+      "event_id": 19,
+      "created": "2026-11-02T15:36:38.474+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.996412757214871,
+      "severity": "high",
+      "status": "new",
+      "protocol": "udp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "duration",
+          "value": 0.000453,
+          "normal_reference": 0.217078,
+          "score_delta": 0.9921464210840839
+        },
+        {
+          "feature": "dst_port",
+          "value": 53,
+          "normal_reference": 1510.0,
+          "score_delta": 0.6370676808126632
+        },
+        {
+          "feature": "conn_state",
+          "value": "SF",
+          "normal_reference": "S0",
+          "score_delta": 0.39881080364309995
+        }
+      ],
+      "version": 1,
+      "service": "dns",
+      "source": "replay",
+      "truth": "normal"
+    },
+    {
+      "id": 16,
+      "event_id": 17,
+      "created": "2026-11-02T15:36:38.273+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999881588117145,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.0005006766887077907
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00014354669780047846
+        },
+        {
+          "feature": "dst_port",
+          "value": 21,
+          "normal_reference": 1510.0,
+          "score_delta": 8.231584883211518e-05
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "password"
+    },
+    {
+      "id": 15,
+      "event_id": 16,
+      "created": "2026-11-02T15:36:38.178+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.999898133448888,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9544021241448579
+        },
+        {
+          "feature": "src_pkts",
+          "value": 5,
+          "normal_reference": 120.0,
+          "score_delta": 0.0028458819300434257
+        },
+        {
+          "feature": "duration",
+          "value": 0.001506,
+          "normal_reference": 0.217078,
+          "score_delta": 0.0007238551832159379
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "password"
+    },
+    {
+      "id": 14,
+      "event_id": 15,
+      "created": "2026-11-02T15:36:38.069+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9945965514120063,
+      "severity": "high",
+      "status": "new",
+      "protocol": "udp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "duration",
+          "value": 0.005154,
+          "normal_reference": 0.217078,
+          "score_delta": 0.9903302152812192
+        },
+        {
+          "feature": "dst_port",
+          "value": 53,
+          "normal_reference": 1510.0,
+          "score_delta": 0.723622395600853
+        },
+        {
+          "feature": "conn_state",
+          "value": "SF",
+          "normal_reference": "S0",
+          "score_delta": 0.49859515739731264
+        }
+      ],
+      "version": 1,
+      "service": "dns",
+      "source": "replay",
+      "truth": "normal"
+    },
+    {
+      "id": 13,
+      "event_id": 14,
+      "created": "2026-11-02T15:36:37.976+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9994371846209161,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9898952558157602
+        },
+        {
+          "feature": "src_pkts",
+          "value": 6,
+          "normal_reference": 120.0,
+          "score_delta": 0.006677402085680573
+        },
+        {
+          "feature": "src_bytes",
+          "value": 206,
+          "normal_reference": 0.0,
+          "score_delta": 0.004837783470632573
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 12,
+      "event_id": 13,
+      "created": "2026-11-02T15:36:37.868+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999917499968192,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 15,
+          "normal_reference": 1510.0,
+          "score_delta": 0.000872128639126668
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00010001669573456162
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 6.996508780954258e-05
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 11,
+      "event_id": 12,
+      "created": "2026-11-02T15:36:37.759+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9998907644453121,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8845066304405043
+        },
+        {
+          "feature": "src_pkts",
+          "value": 7,
+          "normal_reference": 120.0,
+          "score_delta": 0.010778437025714904
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 1555,
+          "normal_reference": 0.0,
+          "score_delta": 0.0011208169402162627
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 10,
+      "event_id": 11,
+      "created": "2026-11-02T15:36:37.669+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9998856038554976,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9025164451594854
+        },
+        {
+          "feature": "src_pkts",
+          "value": 7,
+          "normal_reference": 120.0,
+          "score_delta": 0.009329215737733376
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 1491,
+          "normal_reference": 0.0,
+          "score_delta": 0.001173699220588742
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 9,
+      "event_id": 10,
+      "created": "2026-11-02T15:36:37.561+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999917499968192,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 38,
+          "normal_reference": 1510.0,
+          "score_delta": 0.000872128639126668
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00015103518729264742
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00010001669573456162
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 8,
+      "event_id": 8,
+      "created": "2026-11-02T15:36:37.361+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999889612458699,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 76,
+          "normal_reference": 1510.0,
+          "score_delta": 0.0008693398881773895
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00020207877442313116
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00013382047063592584
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 7,
+      "event_id": 7,
+      "created": "2026-11-02T15:36:37.266+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999626981729212,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.0035698588774879525
+        },
+        {
+          "feature": "dst_port",
+          "value": 62,
+          "normal_reference": 1510.0,
+          "score_delta": 0.0008083596215819888
+        },
+        {
+          "feature": "src_pkts",
+          "value": 12,
+          "normal_reference": 120.0,
+          "score_delta": 0.00043301619434310545
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 6,
+      "event_id": 6,
+      "created": "2026-11-02T15:36:37.173+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999234198197324,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.8949620107358541
+        },
+        {
+          "feature": "src_pkts",
+          "value": 6,
+          "normal_reference": 120.0,
+          "score_delta": 0.01179810909541934
+        },
+        {
+          "feature": "dst_bytes",
+          "value": 12183,
+          "normal_reference": 0.0,
+          "score_delta": 0.0008439980305846584
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "injection"
+    },
+    {
+      "id": 5,
+      "event_id": 5,
+      "created": "2026-11-02T15:36:37.063+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999889612458699,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 94,
+          "normal_reference": 1510.0,
+          "score_delta": 0.0008693398881773895
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.0006592886773545414
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.0003141255388375841
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 4,
+      "event_id": 4,
+      "created": "2026-11-02T15:36:36.968+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999889612458699,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 91,
+          "normal_reference": 1510.0,
+          "score_delta": 0.0008693398881773895
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.0006592886773545414
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00019587390089326195
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 3,
+      "event_id": 3,
+      "created": "2026-11-02T15:36:36.860+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9998856038554976,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 80,
+          "normal_reference": 1510.0,
+          "score_delta": 0.9025164451594854
+        },
+        {
+          "feature": "src_pkts",
+          "value": 7,
+          "normal_reference": 120.0,
+          "score_delta": 0.009329215737733376
+        },
+        {
+          "feature": "conn_state",
+          "value": "S3",
+          "normal_reference": "S0",
+          "score_delta": 0.0004877184547869007
+        }
+      ],
+      "version": 1,
+      "service": "http",
+      "source": "replay",
+      "truth": "xss"
+    },
+    {
+      "id": 2,
+      "event_id": 2,
+      "created": "2026-11-02T15:36:36.765+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999861952674932,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 64,
+          "normal_reference": 1510.0,
+          "score_delta": 0.001086930430965971
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00028906462864597415
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00016734576444865645
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    },
+    {
+      "id": 1,
+      "event_id": 1,
+      "created": "2026-11-02T15:36:36.658+00:00",
+      "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+      "score": 0.9999917499968192,
+      "severity": "high",
+      "status": "new",
+      "protocol": "tcp",
+      "category": "non_determine",
+      "explanation": [
+        {
+          "feature": "dst_port",
+          "value": 36,
+          "normal_reference": 1510.0,
+          "score_delta": 0.000872128639126668
+        },
+        {
+          "feature": "conn_state",
+          "value": "REJ",
+          "normal_reference": "S0",
+          "score_delta": 0.00015103518729264742
+        },
+        {
+          "feature": "src_pkts",
+          "value": 1,
+          "normal_reference": 120.0,
+          "score_delta": 0.00010001669573456162
+        }
+      ],
+      "version": 1,
+      "service": "-",
+      "source": "replay",
+      "truth": "dos"
+    }
+  ],
+  "total": 73,
+  "offset": 0,
+  "limit": 100
+}

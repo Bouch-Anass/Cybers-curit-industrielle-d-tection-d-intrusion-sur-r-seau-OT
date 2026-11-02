@@ -6,11 +6,11 @@ Ce README sert de point d'entrée et de suivi vivant du projet. Il est mis à jo
 
 ## État actuel
 
-**Dernière mise à jour : 31 octobre 2026**
+**Dernière mise à jour : 2 novembre 2026**
 
 | Élément | Situation |
 | --- | --- |
-| Étape actuelle | Prototype local fonctionnel ; volet ML complété : rapport d'exploration, comparaison de quatre modèles, rapport d'évaluation et fonction `predict()` |
+| Étape actuelle | Prototype local fonctionnel ; volet ML disponible ; volet Personne 3 : réception du modèle, vue sécurité, démonstration et preuves locales |
 | Livrables disponibles | Application, API, pipeline ML, tests, captures et enregistrements d'exécution ; cartographie des menaces et bonnes pratiques de sécurisation |
 | Implémentation | Python / scikit-learn / FastAPI, interface web en français, SQLite local |
 | Données et modèles | CSV ToN_IoT officiel et modèle entraîné disponibles localement ; fichiers volumineux exclus de Git |
@@ -49,6 +49,12 @@ Lire les documents dans l'ordre suivant pour passer du besoin à la conception.
 | --- | --- |
 | [07 - Cartographie des menaces](docs/07-cartographie-des-menaces.md) | Architecture de référence (zones et conduits), inventaire des actifs, matrice des flux autorisés, 10 scénarios d'attaque, registre des risques, correspondance ATT&CK for ICS v20, couverture du corpus ToN_IoT et angles morts de la détection par flux |
 | [08 - Bonnes pratiques de sécurisation](docs/08-bonnes-pratiques-securisation.md) | Mesures de défense en profondeur par couche, rattachées aux risques et à l'IEC 62443, réponse aux incidents et feuille de route |
+
+## Personne 3 : sécurisation, intégration et démonstration
+
+Le [dossier Personne 3](livrables/personne-3/README.md) relie les menaces aux protections et précise ce qui est implémenté, proposé ou à réaliser. L'interface contient une vue **Sécurité & intégration** et un import contrôlé de l'export local de Personne 2, suivi d'une activation explicite. Le prétraitement et le seuil ne sont pas modifiés.
+
+Pour retrouver l'état de démonstration séparé : `./run-personne3.ps1`, puis [http://127.0.0.1:8766](http://127.0.0.1:8766). Les [captures et enregistrements](livrables/personne-3/preuves/) sont dans le dossier de ce volet ; ils peuvent être versionnés lors d'une publication ultérieure. Aucun push n'est effectué par les scripts de démonstration.
 
 ## Lancer le prototype
 
@@ -116,9 +122,9 @@ SQLite remplace PostgreSQL pour ce jalon local. Le service écoute uniquement su
 
 ## Captures et enregistrements
 
-Les preuves réutilisables se trouvent dans [evidence/](evidence/), avec leurs empreintes dans [manifest.json](evidence/manifest.json) : captures du parcours UI, métriques, qualité des données, séparation des partitions, audit, exports CSV, tests et contrôles de redémarrage. Le rapport final et la présentation restent à préparer, conformément au périmètre de ce jalon.
+Les preuves historiques se trouvent localement dans `evidence/screenshots/` et `evidence/runs/`, ignorés par Git. Les preuves du volet Personne 3 se trouvent dans [livrables/personne-3/preuves/](livrables/personne-3/preuves/), avec un [manifeste d'intégrité](livrables/personne-3/preuves/manifest.json). Elles comprennent captures UI, réception du modèle, triage, audit, contrôles HTTP et résultats des tests. Le rapport final et la présentation restent à préparer.
 
-Le CSV ne contient pas de timestamps. La séparation utilise les paires d'hôtes, exclut les IP des variables ML et purge les vecteurs identiques entre partitions. Le seuil est choisi sur validation. Le taux de faux positifs de **33,9 % sur test** interdit de présenter ce modèle comme prêt pour l'exploitation. La catégorie d'attaque affichée lors du rejeu provient du corpus et n'est pas une prédiction.
+Le CSV ne contient pas de timestamps. La séparation utilise les paires d'hôtes, exclut les IP des variables ML et purge les vecteurs identiques entre partitions. Le seuil est choisi sur validation. Le modèle gradient boosting intégré pour Personne 3 conserve **38,2 % de faux positifs sur test**, contre 33,9 % pour la forêt aléatoire du 12 octobre. La cible opérationnelle n'est pas atteinte. La catégorie d'attaque affichée lors du rejeu provient du corpus et n'est pas une prédiction.
 
 ## Feuille de route
 
@@ -140,7 +146,7 @@ Cocher une étape seulement lorsque sa preuve est disponible dans le dépôt ou 
 | --- | --- | --- |
 | Corpus | ToN_IoT réseau officiel, téléchargé via UNSW | Ajouter une validation temporelle sur un nouveau corpus OT |
 | Technologies | FastAPI, scikit-learn, SQLite et interface web locale ; versions dans requirements.txt | Ajouter authentification, PostgreSQL et déploiement segmenté |
-| Évaluation | Deux modèles, séparation des hôtes, seuil réglé sur validation, métriques et limites enregistrées | Réduire les faux positifs sans régler le seuil sur le test déjà consulté |
+| Évaluation | Quatre modèles, séparation des hôtes, seuil réglé sur validation, métriques et limites enregistrées | Réduire les faux positifs sans régler le seuil sur le test déjà consulté |
 
 Pour toute décision importante, conserver la date, le motif, les conséquences et un lien vers le document ou le commit correspondant.
 
@@ -178,6 +184,14 @@ Modèle à copier pour la prochaine entrée :
 ```
 
 ## Journal d'avancement
+
+### 2026-11-02 - Personne 3 : réception, sécurité et démonstration
+
+- Réalisé : import du paquet local de Personne 2, contrôle du contrat et comparaison de `predict()` avec le détecteur ; activation distincte ; vue Sécurité & intégration ; matrice menace/protection et guide de démonstration.
+- Vérification : 27 tests réussis, 9 contrôles HTTP réussis ; import et activation via l'interface, rejeu de 100 flux, 73 alertes, qualification d'un faux positif avec historique. Captures et enregistrements dans `livrables/personne-3/preuves/`.
+- Décisions : conserver la formation, la sélection et le seuil de Personne 2 ; état séparé dans `.runtime/personne3/`, port 8766 ; usage CSV passif uniquement.
+- Limites : faux positifs 38,2 %, absence de validation Modbus et d'authentification multi-utilisateur. Segmentation, MFA et collecte industrielle restent des propositions / travaux futurs. SHA-256 vérifie l'intégrité, pas l'authenticité d'un export.
+- Suite : revue par le groupe puis publication sur demande ; aucune publication effectuée pour ce volet.
 
 ### 2026-10-31 - Cartographie des menaces et bonnes pratiques
 

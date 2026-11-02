@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import logging
+import shutil
 import sqlite3
 import threading
 import time
@@ -19,14 +20,17 @@ from fastapi.staticfiles import StaticFiles
 from .common import FEATURES, ROOT, SCHEMA, SOURCE, STATE, now, save_json
 from .data import read_dataset
 from .ml import Detector, train
+from .integration import verify_handoff
+from .security import posture
 from .schemas import InferenceRequest, ReplayRequest, TrainRequest, TriageRequest
 from .store import Store
 
 
-def create_app(state_dir=STATE):
+def create_app(state_dir=STATE, handoff_dir=None):
     directory = Path(state_dir)
     directory.mkdir(parents=True, exist_ok=True)
     store = Store(directory / "otids.sqlite3")
+    handoff_directory = Path(handoff_dir) if handoff_dir is not None else ROOT / "artifacts" / "ids_model"
     model_lock, training_lock, replay_lock = threading.Lock(), threading.Lock(), threading.Lock()
     detector = None
     model_error = "Aucun modèle activé. Importez, entraînez puis activez un modèle."
@@ -173,6 +177,8 @@ def create_app(state_dir=STATE):
         rows = store.rows("SELECT * FROM datasets WHERE id=?", (body.dataset_id,))
         if not rows:
             raise HTTPException(404, "Corpus introuvable.")
+        if not (directory / "datasets" / f"{body.dataset_id}.csv").is_file():
+            raise HTTPException(409, "Ce corpus contient seulement la provenance du modèle importé. Importez le CSV pour entraîner.")
         if not training_lock.acquire(blocking=False):
             raise HTTPException(409, "Un entraînement est déjà en cours.")
         job_id = uuid.uuid4().hex
@@ -205,6 +211,60 @@ def create_app(state_dir=STATE):
     @app.get("/v1/models")
     def models():
         return [{"id": r["id"], "created": r["created"], "active": detector is not None and detector.report["run_id"] == r["id"], "report": json.loads(r["report"])} for r in store.rows("SELECT * FROM models ORDER BY created DESC")]
+
+    @app.post("/v1/models/import-local")
+    def import_model():
+        # No request path, remote URL or pickle upload: only the trusted local export.
+        if not training_lock.acquire(blocking=False):
+            raise HTTPException(409, "Attendez la fin de l'entraînement ou de l'import.")
+        staging = directory / "models" / ("import-" + uuid.uuid4().hex)
+        try:
+            staging.mkdir(parents=True)
+            # Copy to a private snapshot before loading, so a later export cannot change it.
+            for name in ("report.json", "model.joblib", "replay.csv"):
+                source = handoff_directory / name
+                if source.is_symlink() or not source.is_file():
+                    raise ValueError("Export incomplet : report.json, model.joblib et replay.csv sont requis.")
+                shutil.copyfile(source, staging / name)
+            report, verification = verify_handoff(staging)
+            model_id = report["run_id"]
+            if store.rows("SELECT id FROM models WHERE id=?", (model_id,)):
+                raise HTTPException(409, "Cette version est déjà enregistrée ; activez le candidat existant.")
+            destination = directory / "models" / model_id
+            if destination.exists():
+                raise ValueError("Un dossier porte déjà cet identifiant ; aucun fichier n'a été remplacé.")
+            # Validation comparisons stay in the report; imported candidates are not loadable.
+            for candidate in report["models"]:
+                candidate.pop("artifact", None)
+                candidate.pop("artifact_sha256", None)
+            report["integration_verification"] = verification
+            save_json(staging / "report.json", report)
+            staging.rename(destination)
+            dataset_id = uuid.uuid4().hex
+            quality = {**report["dataset"], "import_only": True}
+            with store.connect() as db:
+                db.execute("INSERT INTO datasets VALUES(?,?,?)", (dataset_id, now(), json.dumps(quality)))
+                db.execute("INSERT INTO models VALUES(?,?,?,?)", (model_id, dataset_id, now(), json.dumps(report)))
+                store.audit("model_imported", model_id, verification, db=db)
+            return {"model_id": model_id, "active": False, "verification": verification}
+        except HTTPException:
+            raise
+        except Exception as exc:
+            store.audit("model_import_rejected", "export-local", {"reason": str(exc)[:300]})
+            raise HTTPException(422, "Import refusé : " + str(exc)[:300]) from exc
+        finally:
+            if staging.exists():
+                shutil.rmtree(staging)  # Only this newly allocated staging directory.
+            training_lock.release()
+
+    @app.get("/v1/security")
+    def security():
+        return posture(detector.report if detector else None)
+
+    @app.get("/v1/exports/personne3.json")
+    def export_personne3():
+        return JSONResponse({"security": security(), "audit": audit(), "active_model": detector.report if detector else None},
+            headers={"Content-Disposition": 'attachment; filename="personne3-securite-integration.json"'})
 
     @app.get("/v1/models/current")
     def model_current():

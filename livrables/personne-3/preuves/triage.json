@@ -1,0 +1,70 @@
+{
+  "id": 59,
+  "event_id": 83,
+  "created": "2026-11-02T15:36:44.868+00:00",
+  "model_id": "47326c4e55f74b13a4735e0e2a51ceda",
+  "score": 0.9962578790617147,
+  "severity": "high",
+  "status": "false_positive",
+  "protocol": "udp",
+  "category": "non_determine",
+  "explanation": [
+    {
+      "feature": "duration",
+      "value": 0.004513,
+      "normal_reference": 0.217078,
+      "score_delta": 0.9919915429309276
+    },
+    {
+      "feature": "dst_port",
+      "value": 53,
+      "normal_reference": 1510.0,
+      "score_delta": 0.6466201393613278
+    },
+    {
+      "feature": "conn_state",
+      "value": "SF",
+      "normal_reference": "S0",
+      "score_delta": 0.4088986914954842
+    }
+  ],
+  "version": 3,
+  "flow": {
+    "duration": 0.004513,
+    "src_bytes": 31,
+    "dst_bytes": 106,
+    "missed_bytes": 0,
+    "src_pkts": 1,
+    "src_ip_bytes": 59,
+    "dst_pkts": 1,
+    "dst_ip_bytes": 134,
+    "dst_port": 53,
+    "proto": "udp",
+    "service": "dns",
+    "conn_state": "SF"
+  },
+  "source": "replay",
+  "truth": "normal",
+  "history": [
+    {
+      "id": 5,
+      "created": "2026-11-02T15:39:55.845+00:00",
+      "action": "alert_triaged",
+      "actor": "session-locale",
+      "target": "59",
+      "detail": "{\"previous\": \"new\", \"next\": \"investigating\", \"comment\": \"Personne 3 : examen du flux DNS rejoué, du score et du label de référence avant qualification.\"}"
+    },
+    {
+      "id": 6,
+      "created": "2026-11-02T15:40:04.722+00:00",
+      "action": "alert_triaged",
+      "actor": "session-locale",
+      "target": "59",
+      "detail": "{\"previous\": \"investigating\", \"next\": \"false_positive\", \"comment\": \"Faux positif pédagogique : le corpus étiquette ce flux UDP/DNS normal. Le score élevé ne prouve pas une attaque. Aucun blocage réseau ; conserver cet exemple pour le volet de validation ML.\"}"
+    }
+  ],
+  "mitre": {
+    "technique": null,
+    "reason": "Non déterminé : un score de flux binaire ne suffit pas à justifier une technique ATT&CK for ICS."
+  }
+}
