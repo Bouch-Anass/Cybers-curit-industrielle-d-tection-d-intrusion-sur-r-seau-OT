@@ -12,8 +12,9 @@ from otids.common import ROOT, now, save_json, sha256
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--port', type=int, default=8766)
+    parser.add_argument('--output', type=Path, default=ROOT / 'evidence/runs/personne-3')
     args = parser.parse_args()
-    output = ROOT / 'livrables/personne-3/preuves'
+    output = args.output
     output.mkdir(parents=True, exist_ok=True)
     with httpx.Client(base_url=f'http://127.0.0.1:{args.port}', trust_env=False, timeout=20) as client:
         checks = []

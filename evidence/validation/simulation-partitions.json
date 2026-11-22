@@ -1,0 +1,105 @@
+{
+  "method": "Sessions simulées (60/20/20 des groupes). Validation de diagnostic et test interne conservés intacts. Les chevauchements de vecteurs sont retirés de l'entraînement",
+  "seed": 42,
+  "rows_before_cross_split_purge": {
+    "train": 4320,
+    "validation": 1440,
+    "test": 1440
+  },
+  "training_cleaning": {
+    "shared_vectors_removed": 0,
+    "conflicting_labels_removed": 0,
+    "within_group_duplicates_removed": 0
+  },
+  "partitions": {
+    "train": {
+      "rows": 4320,
+      "groups": 36,
+      "attacks": 720,
+      "normal": 3600,
+      "classes": {
+        "normal": 3600,
+        "S2": 360,
+        "S1": 360
+      }
+    },
+    "validation": {
+      "rows": 1440,
+      "groups": 12,
+      "attacks": 240,
+      "normal": 1200,
+      "classes": {
+        "normal": 1200,
+        "S1": 120,
+        "S2": 120
+      }
+    },
+    "test": {
+      "rows": 1440,
+      "groups": 12,
+      "attacks": 240,
+      "normal": 1200,
+      "classes": {
+        "normal": 1200,
+        "S1": 120,
+        "S2": 120
+      }
+    }
+  },
+  "group_overlap": {
+    "train/validation": 0,
+    "train/test": 0,
+    "validation/test": 0
+  },
+  "feature_overlap": {
+    "train/validation": 0,
+    "train/test": 0,
+    "validation/test": 0
+  },
+  "train_test_endpoints": {
+    "shared_endpoints": 0,
+    "test_endpoints": 72,
+    "test_flows_with_seen_endpoint": 0
+  },
+  "selection_folds": [
+    {
+      "fold": 1,
+      "train_rows": 2880,
+      "validation_rows": 1440,
+      "normal": 1200,
+      "attacks": 240,
+      "groups": 12,
+      "training_cleaning": {
+        "shared_vectors_removed": 0,
+        "conflicting_labels_removed": 0,
+        "within_group_duplicates_removed": 0
+      }
+    },
+    {
+      "fold": 2,
+      "train_rows": 2880,
+      "validation_rows": 1440,
+      "normal": 1200,
+      "attacks": 240,
+      "groups": 12,
+      "training_cleaning": {
+        "shared_vectors_removed": 0,
+        "conflicting_labels_removed": 0,
+        "within_group_duplicates_removed": 0
+      }
+    },
+    {
+      "fold": 3,
+      "train_rows": 2880,
+      "validation_rows": 1440,
+      "normal": 1200,
+      "attacks": 240,
+      "groups": 12,
+      "training_cleaning": {
+        "shared_vectors_removed": 0,
+        "conflicting_labels_removed": 0,
+        "within_group_duplicates_removed": 0
+      }
+    }
+  ]
+}

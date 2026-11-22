@@ -10,6 +10,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.base import clone
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
@@ -20,7 +21,9 @@ from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardSc
 from sklearn.tree import DecisionTreeClassifier
 
 from .common import CATEGORICAL, FEATURES, NUMERIC, ROOT, SCHEMA, SEED, now, save_json, sha256
-from .data import split_dataset
+from .data import clean_training, split_dataset, validation_folds
+
+FPR_TARGET = 0.05
 
 
 def metrics(y, score, threshold, types=None):
@@ -64,33 +67,88 @@ def candidates():
         "Arbre de référence": (DecisionTreeClassifier(max_depth=6, min_samples_leaf=20, class_weight="balanced", random_state=SEED), False),
         "Forêt aléatoire": (RandomForestClassifier(n_estimators=120, max_depth=18, min_samples_leaf=3, class_weight="balanced", random_state=SEED, n_jobs=2), False),
         # scikit-learn's histogram gradient boosting: same family as XGBoost/LightGBM, no extra dependency.
-        "Gradient boosting": (HistGradientBoostingClassifier(max_iter=200, learning_rate=0.1, class_weight="balanced", random_state=SEED), False),
+        "Gradient boosting": (HistGradientBoostingClassifier(max_iter=200, early_stopping=False, learning_rate=0.1, class_weight="balanced", random_state=SEED), False),
     }
 
 
-def choose_threshold(y, scores):
-    # Predeclared operational target; validation only. A failed target stays visible.
-    candidates = []
-    for threshold in np.linspace(0.05, 1.0, 96):
-        p = scores >= threshold
-        fpr = float(p[np.asarray(y) == 0].mean())
-        recall = float(p[np.asarray(y) == 1].mean())
-        f1 = float(f1_score(y, p, zero_division=0))
-        candidates.append({"threshold": float(threshold), "fpr": fpr, "recall": recall, "f1": f1})
-    eligible = [c for c in candidates if c["fpr"] <= 0.05]
-    selected = max(eligible, key=lambda c: (c["recall"], c["f1"], c["threshold"])) if eligible else min(candidates, key=lambda c: (c["fpr"], -c["recall"]))
-    return selected, candidates
+def threshold_rank(entry):
+    return (
+        entry["worst_fpr"] <= FPR_TARGET,
+        entry["mean_recall"] if entry["worst_fpr"] <= FPR_TARGET else -entry["worst_fpr"],
+        entry["f1"],
+        -entry["worst_fpr"],
+        entry["threshold"],
+    )
+
+
+def choose_threshold(y, scores, fold_ids=None):
+    """Maximize mean fold recall under a worst-fold false positive cap."""
+    y = np.asarray(y)
+    scores = np.asarray(scores)
+    fold_ids = np.zeros(len(y), dtype=int) if fold_ids is None else np.asarray(fold_ids)
+    thresholds = np.linspace(0, 1, 201)
+    normal = []
+    attacks = []
+    fold_normals = []
+    fold_attacks = []
+    for fold in np.unique(fold_ids):
+        normal_scores = np.sort(scores[(fold_ids == fold) & (y == 0)])
+        attack_scores = np.sort(scores[(fold_ids == fold) & (y == 1)])
+        if not len(normal_scores) or not len(attack_scores):
+            raise ValueError("Les deux classes sont nécessaires dans chaque pli de validation.")
+        fold_normals.append(len(normal_scores))
+        fold_attacks.append(len(attack_scores))
+        normal.append(len(normal_scores) - np.searchsorted(normal_scores, thresholds))
+        attacks.append(len(attack_scores) - np.searchsorted(attack_scores, thresholds))
+    fp, tp = np.array(normal), np.array(attacks)
+    fold_normals, fold_attacks = np.array(fold_normals), np.array(fold_attacks)
+    curve = []
+    for i, threshold in enumerate(thresholds):
+        fpr = fp[:, i] / fold_normals
+        recall = tp[:, i] / fold_attacks
+        true_positives, false_positives = tp[:, i].sum(), fp[:, i].sum()
+        curve.append({
+            "threshold": float(threshold),
+            "fpr": float(false_positives / fold_normals.sum()),
+            "recall": float(true_positives / fold_attacks.sum()),
+            "mean_recall": float(recall.mean()),
+            "worst_fpr": float(fpr.max()),
+            "f1": float(2 * true_positives / (fold_attacks.sum() + true_positives + false_positives)),
+            "fold_fpr": fpr.tolist(),
+            "fold_recall": recall.tolist(),
+        })
+    return max(curve, key=threshold_rank), curve
 
 
 def train(frame, quality, output, run_id, progress=lambda _: None):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     started = now()
-    splits, split_audit = split_dataset(frame)
+    simulated = quality.get("scope") == "simulation_ot"
+    group_name = "Sessions simulées" if simulated else "Paires d'hôtes bidirectionnelles"
+    splits, split_audit = split_dataset(frame, clean=False, group_name=group_name)
+    development, validation, test = (splits[n] for n in ["train", "validation", "test"])
+    folds = list(validation_folds(development))
+    train_set, cleaning = clean_training(development, development.iloc[:0])
+    if len(train_set) < 20 or train_set.label.nunique() != 2:
+        raise ValueError("Entraînement insuffisant après nettoyage : fournir un corpus plus diversifié.")
+    cleaning["shared_vectors_removed"] = split_audit["training_cleaning"]["shared_vectors_removed"]
+    split_audit["training_cleaning"] = cleaning
+    split_audit["partitions"]["train"] = {
+        "rows": len(train_set), "groups": int(train_set.group.nunique()), "attacks": int(train_set.label.sum()),
+        "normal": int(train_set.label.eq(0).sum()), "classes": {str(k): int(v) for k, v in train_set.type.value_counts().items()},
+    }
+    split_audit["selection_folds"] = [
+        {"fold": i + 1, "train_rows": len(tr), "validation_rows": len(val), "normal": int(val.label.eq(0).sum()),
+         "attacks": int(val.label.eq(1).sum()), "groups": int(val.group.nunique()), "training_cleaning": audit}
+        for i, (tr, val, audit) in enumerate(folds)
+    ]
+    splits["train"] = train_set
     save_json(output / "split_audit.json", split_audit)
     for name, part in splits.items():
         part[["group", "fingerprint"]].to_csv(output / f"{name}_membership.csv", index=False)
-    train_set, validation, test = (splits[n] for n in ["train", "validation", "test"])
+    out_of_fold = pd.concat([val for _, val, _ in folds])
+    fold_ids = np.concatenate([np.full(len(val), i) for i, (_, val, _) in enumerate(folds)])
     normal = train_set[train_set.label == 0]
     reference = {c: float(normal[c].median()) for c in NUMERIC}
     reference.update({c: str(normal[c].mode().iloc[0]) for c in CATEGORICAL})
@@ -98,18 +156,26 @@ def train(frame, quality, output, run_id, progress=lambda _: None):
     fitted, comparison = {}, []
     for name, (estimator, scale) in candidates().items():
         progress(f"Entraînement : {name}")
-        model = build_pipeline(estimator, scale)
         start = time.perf_counter()
+        fold_scores = []
+        for fold_train, fold_val, _ in folds:
+            fold_model = build_pipeline(clone(estimator), scale)
+            fold_model.fit(fold_train[FEATURES], fold_train.label)
+            fold_scores.append(fold_model.predict_proba(fold_val[FEATURES])[:, 1])
+        score = np.concatenate(fold_scores)
+        threshold, curve = choose_threshold(out_of_fold.label, score, fold_ids)
+        model = build_pipeline(estimator, scale)
         model.fit(train_set[FEATURES], train_set.label)
         duration = time.perf_counter() - start
         start = time.perf_counter()
-        score = model.predict_proba(validation[FEATURES])[:, 1]
+        validation_score = model.predict_proba(validation[FEATURES])[:, 1]
         batch_us = (time.perf_counter() - start) * 1e6 / len(validation)
-        threshold, curve = choose_threshold(validation.label, score)
         entry = {"name": name, "training_seconds": round(duration, 4), "batch_inference_us_per_flow": round(batch_us, 3),
             "parameters": estimator.get_params(),
-            "threshold": threshold["threshold"], "validation": metrics(validation.label, score, threshold["threshold"], validation.type),
-            "validation_fpr_target_met": threshold["fpr"] <= 0.05, "threshold_search": curve}
+            "threshold": threshold["threshold"],
+            "validation": metrics(out_of_fold.label, score, threshold["threshold"], out_of_fold.type),
+            "validation_fpr_target_met": threshold["worst_fpr"] <= FPR_TARGET, "selection": threshold, "threshold_search": curve,
+            "diagnostic_validation": metrics(validation.label, validation_score, threshold["threshold"], validation.type)}
         # Every candidate is kept, with its own validation threshold, for later comparison or reuse.
         artifact = output / "candidates" / f"{slug(name)}.joblib"
         joblib.dump({"schema": SCHEMA, "run_id": run_id, "model_name": name, "pipeline": model,
@@ -117,11 +183,8 @@ def train(frame, quality, output, run_id, progress=lambda _: None):
         entry["artifact"], entry["artifact_sha256"] = f"candidates/{artifact.name}", sha256(artifact)
         fitted[name] = model
         comparison.append(entry)
-    # Select without opening test scores.
-    selected = max(comparison, key=lambda x: (x["validation_fpr_target_met"], x["validation"]["recall"] if x["validation_fpr_target_met"] else -x["validation"]["false_positive_rate"], x["validation"]["f1"]))
-    progress("Évaluation finale du modèle sélectionné sur test")
+    selected = max(comparison, key=lambda entry: threshold_rank(entry["selection"]))
     model = fitted[selected["name"]]
-    test_scores = model.predict_proba(test[FEATURES])[:, 1]
     # Model-agnostic, per original column, on validation (never test): works for linear and tree models alike.
     progress("Importance des variables par permutation (validation)")
     sample = validation.sample(n=min(5000, len(validation)), random_state=SEED)
@@ -130,18 +193,19 @@ def train(frame, quality, output, run_id, progress=lambda _: None):
     bundle = {"schema": SCHEMA, "run_id": run_id, "model_name": selected["name"], "pipeline": model, "threshold": selected["threshold"], "reference": reference}
     joblib.dump(bundle, output / "model.joblib", compress=3)
     loaded = joblib.load(output / "model.joblib")
-    probe = test[FEATURES].head(20)
+    probe = validation[FEATURES].head(20)
     before_reload = model.predict_proba(probe)[:, 1]
     after_reload = loaded["pipeline"].predict_proba(probe)[:, 1]
     reload_decisions_match = bool(np.array_equal(before_reload >= selected["threshold"], after_reload >= selected["threshold"]))
     reload_matches = bool(np.allclose(before_reload, after_reload, rtol=0, atol=1e-12) and reload_decisions_match)
     timings = []
-    for i in range(min(60, len(test))):
+    for i in range(min(60, len(validation))):
         t = time.perf_counter()
-        model.predict_proba(test[FEATURES].iloc[[i]])
+        model.predict_proba(validation[FEATURES].iloc[[i]])
         timings.append((time.perf_counter() - t) * 1000)
-    # Replay sample is explicitly a demonstration, not a second independent test.
-    test.sample(n=min(1000, len(test)), random_state=SEED)[FEATURES + ["label", "type"]].to_csv(output / "replay.csv", index=False)
+    validation.sample(n=min(1000, len(validation)), random_state=SEED)[FEATURES + ["label", "type"]].to_csv(output / "replay.csv", index=False)
+    progress("Évaluation du modèle figé sur le test interne")
+    test_scores = model.predict_proba(test[FEATURES])[:, 1]
     pd.DataFrame({"fingerprint": test.fingerprint, "label": test.label, "type": test.type, "score": test_scores, "prediction": (test_scores >= selected["threshold"]).astype(int)}).to_csv(output / "test_predictions.csv", index=False)
     try:
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -150,21 +214,26 @@ def train(frame, quality, output, run_id, progress=lambda _: None):
     source_hashes = {str(p.relative_to(ROOT)): sha256(p) for p in sorted((ROOT / "otids").rglob("*.py"))}
     report = {"run_id": run_id, "started_at": started, "completed_at": now(), "schema": SCHEMA,
         "dataset": quality, "split": split_audit, "seed": SEED,
-        "selection_rule": "Sur validation : FPR <= 5%, puis rappel maximal, puis F1 ; sinon FPR minimal. Test évalué uniquement après sélection.",
+        "selection_rule": "Sur trois plis groupés : FPR ≤ 5 % sur chaque pli, puis rappel moyen et F1 maximaux. Sinon, minimiser le pire FPR.",
+        "evaluation_protocol": "split-before-cleaning-v1",
+        "test_scope": "Simulation OT de développement" if simulated else "ToN_IoT rétrospectif",
         "models": comparison, "selected_model": selected["name"], "threshold": selected["threshold"],
         "test": metrics(test.label, test_scores, selected["threshold"], test.type),
         "feature_importance": importance,
-        "feature_importance_method": "Permutation sur un échantillon de validation (≤ 5 000 flux, 5 répétitions) : baisse moyenne de la PR-AUC",
+        "feature_importance_method": "Permutation sur la validation de diagnostic (≤ 5 000 flux, 5 répétitions) : baisse moyenne de la précision moyenne (AP)",
         "model_sha256": sha256(output / "model.joblib"),
+        "replay_sha256": sha256(output / "replay.csv"),
         "reload_predictions_identical": reload_decisions_match,
         "reload_scores_equivalent": reload_matches, "reload_score_atol": 1e-12,
         "reload_max_score_delta": float(np.max(np.abs(before_reload - after_reload))),
         "inference_p95_ms": float(np.percentile(timings, 95)),
         "git_base_commit": revision, "source_sha256": source_hashes, "python": platform.python_version(),
         "dependencies": {n: importlib.metadata.version(n) for n in ["scikit-learn", "pandas", "numpy", "joblib"]},
-        "limitations": ["Corpus de laboratoire IoT/IIoT, sans preuve de généralisation à un réseau OT en production.",
+        "limitations": (["Simulation OT tabulaire. Les classes d'entraînement représentent les anomalies observables dans les flux.",
+            "La décision ML ne couvre pas à elle seule les écarts d'autorisation ; ceux-ci requièrent un contexte d'observation."] if simulated else [
+            "Laboratoire IoT/IIoT. L'évaluation ToN_IoT est rétrospective.",
             "Absence d'horodatage dans le CSV : aucune validation temporelle ni mesure d'alertes par heure de trafic réel.",
-            "Les partitions par paires d'hôtes peuvent avoir des distributions de classes très différentes.",
+            "Les paires d'hôtes sont disjointes ; les hôtes individuels peuvent se retrouver dans plusieurs partitions."]) + [
             "Classification binaire uniquement ; la catégorie d'attaque du corpus n'est jamais une prédiction.",
             "Score non calibré ; les explications par remplacement de variable ne prouvent pas une causalité."]}
     save_json(output / "report.json", report)

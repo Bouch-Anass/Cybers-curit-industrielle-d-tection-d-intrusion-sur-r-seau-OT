@@ -88,6 +88,26 @@ def test_split_is_reproducible_and_disjoint(corpus):
     assert set(FEATURES).isdisjoint({'src_ip','dst_ip','group','fingerprint','type','label'})
 
 
+def test_holdout_labels_cannot_change_training_cleaning(corpus):
+    frame = corpus[2].copy()
+    original, audit = split_dataset(frame)
+    holdout = original["test"].index
+    frame.loc[holdout, "label"] = 1 - frame.loc[holdout, "label"]
+    updated, audit_updated = split_dataset(frame)
+    pd.testing.assert_frame_equal(original["train"], updated["train"])
+    assert audit["training_cleaning"] == audit_updated["training_cleaning"]
+    assert len(updated["test"]) == audit["rows_before_cross_split_purge"]["test"]
+
+
+def test_threshold_rejects_candidates_with_high_fpr_in_one_fold():
+    labels = np.array([0] * 21 + [1, 0, 1])
+    scores = np.array([.1] * 21 + [.9, .8, .85])
+    folds = np.array([0] * 22 + [1, 1])
+    choice, curve = choose_threshold(labels, scores, folds)
+    assert choice["worst_fpr"] == 0 and choice["recall"] == 1
+    assert any(p["fpr"] <= .05 and p["worst_fpr"] > .05 for p in curve)
+
+
 def test_threshold_target_and_metrics(corpus):
     choice,_=choose_threshold(np.array([0,0,1,1]),np.array([.1,.2,.6,.9]))
     assert choice['fpr']==0 and choice['recall']==1
@@ -128,6 +148,8 @@ def test_risk_coverage_follows_threat_map():
     assert 'Aucun équivalent' in by_risk['R03'] and 'effectif insuffisant' in by_risk['R04'] and '99/100' in by_risk['R06']
     # R03 has no corpus equivalent, R04 only an insufficient sample: neither counts as detection evidence.
     assert unproven==['R03','R04']
+    _, unproven = risk_coverage({"password": {"support": 35, "alerts": 0, "alert_rate": 0}})
+    assert "R06" in unproven
 
 
 def test_predict_handoff(corpus):

@@ -1,0 +1,235 @@
+{
+  "toniot": {
+    "id": "9be5b9b06dce407d93dba0ef9c234527",
+    "dataset_sha256": "26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974",
+    "model_sha256": "167a881d7c264441d1a6a50e2f5afb00659eb4ce0d1698b899c89a149d7fcfca",
+    "selected_model": "Forêt aléatoire",
+    "threshold": 0.555,
+    "base_commit": "12e11997b8bbf1cd285376c992ff085b6877b733",
+    "dependencies": {
+      "scikit-learn": "1.9.1",
+      "pandas": "3.0.6",
+      "numpy": "2.5.4",
+      "joblib": "1.6.0"
+    },
+    "python": "3.12.14",
+    "training_source_sha256": {
+      "otids\\__init__.py": "65e56e1a0c8444640839d3407fbfcb4de26b3e39c3ccc1ee805a606380a14bb0",
+      "otids\\app.py": "a34e86b333f035a75f838a1cd68349b6b2375e221e7d7eada215fd2948e63ac9",
+      "otids\\common.py": "20d9aa71462c5805add0925e396a46842c3eae99084fe2860728cbc48a8c76fe",
+      "otids\\data.py": "f3f8411e88afbb1c459befd22f542ae9e2cdb7d905e41af78b382d4278210d30",
+      "otids\\eda.py": "9acb7107995fc9ffbc1ba43dc38b44df3b85c942c000bf3430ed44122411cc48",
+      "otids\\integration.py": "c62a68cd199df0c044462fc69764b3bd5922aefa501a3839e74ecd3f0ed38019",
+      "otids\\ml.py": "4f26fb91a3e3091b9c478b87807127280e24d8d7f5bb9bb25a4f42f8d0eaf492",
+      "otids\\predict.py": "68e1ccf85ffd1533b701ee0df0054c4a3f10f18922addfb43ca9eddab91b7223",
+      "otids\\reports.py": "86e3acfc1e4947f87a9a2faa4818d4b7bacf697914e3e1b38b3c89c0ac613d04",
+      "otids\\schemas.py": "4694b1efea1e8e291bc87ed01d2cdc9a30da5d897acfd365fa391a35928738b6",
+      "otids\\security.py": "aa2f0e9c5382418493cb06cb6f2d17ed3dfa60e90a96c62c30eab5eb72a9264f",
+      "otids\\simulation.py": "ce5be4328d5963786ab3463228dede23c4c0f19e62e9df70ed994eb129a29b23",
+      "otids\\store.py": "4f1fd27b6b23ff105042d68e0d570ea17612c434217dd8eb0775c71fec121dbb",
+      "otids\\threats.py": "5653602bc8f5813e5fae1801ae2fcd2b250c8a54976a6faaf3d649bfe293a2f6"
+    },
+    "test": {
+      "n": 24245,
+      "accuracy": 0.9938544029696845,
+      "precision": 0.9938086078384227,
+      "recall": 0.9972254056336329,
+      "f1": 0.9955140749661298,
+      "average_precision": 0.9996108999216369,
+      "pr_auc": 0.9996107914156434,
+      "roc_auc": 0.9990207413510064,
+      "false_positive_rate": 0.013435950952256718,
+      "false_positives": 103,
+      "false_negatives": 46,
+      "confusion_matrix": [
+        [
+          7563,
+          103
+        ],
+        [
+          46,
+          16533
+        ]
+      ],
+      "classification_report": {
+        "normal": {
+          "precision": 0.9939545275331844,
+          "recall": 0.9865640490477433,
+          "f1-score": 0.9902454991816694,
+          "support": 7666.0
+        },
+        "attaque": {
+          "precision": 0.9938086078384227,
+          "recall": 0.9972254056336329,
+          "f1-score": 0.9955140749661298,
+          "support": 16579.0
+        },
+        "accuracy": 0.9938544029696845,
+        "macro avg": {
+          "precision": 0.9938815676858035,
+          "recall": 0.9918947273406882,
+          "f1-score": 0.9928797870738996,
+          "support": 24245.0
+        },
+        "weighted avg": {
+          "precision": 0.9938547460269169,
+          "recall": 0.9938544029696845,
+          "f1-score": 0.9938482097583066,
+          "support": 24245.0
+        }
+      },
+      "attack_detection": {
+        "backdoor": {
+          "support": 5,
+          "alerts": 0,
+          "alert_rate": 0.0
+        },
+        "ddos": {
+          "support": 3,
+          "alerts": 3,
+          "alert_rate": 1.0
+        },
+        "dos": {
+          "support": 3470,
+          "alerts": 3458,
+          "alert_rate": 0.9965417867435159
+        },
+        "injection": {
+          "support": 1700,
+          "alerts": 1698,
+          "alert_rate": 0.9988235294117647
+        },
+        "mitm": {
+          "support": 119,
+          "alerts": 114,
+          "alert_rate": 0.957983193277311
+        },
+        "normal": {
+          "support": 7666,
+          "alerts": 103,
+          "alert_rate": 0.013435950952256718
+        },
+        "password": {
+          "support": 1636,
+          "alerts": 1633,
+          "alert_rate": 0.9981662591687042
+        },
+        "ransomware": {
+          "support": 25,
+          "alerts": 14,
+          "alert_rate": 0.56
+        },
+        "scanning": {
+          "support": 4620,
+          "alerts": 4620,
+          "alert_rate": 1.0
+        },
+        "xss": {
+          "support": 5001,
+          "alerts": 4993,
+          "alert_rate": 0.9984003199360127
+        }
+      }
+    },
+    "prospective_evidence": "toniot-prospective.json"
+  },
+  "simulation": {
+    "id": "72af5e7fc5aa48628b20085c59823f5f",
+    "dataset_sha256": "ef80fa8e79d907b06a39294a2bf356fa99c6eb3d2fe0a5a7b315653c12a83fa1",
+    "model_sha256": "82c614bb434f548bd358cdf0f8d225499834dc116cf2e3038665eba871e3d94a",
+    "selected_model": "Gradient boosting",
+    "threshold": 0.995,
+    "base_commit": "12e11997b8bbf1cd285376c992ff085b6877b733",
+    "dependencies": {
+      "scikit-learn": "1.9.1",
+      "pandas": "3.0.6",
+      "numpy": "2.5.4",
+      "joblib": "1.6.0"
+    },
+    "python": "3.12.14",
+    "training_source_sha256": {
+      "otids\\__init__.py": "65e56e1a0c8444640839d3407fbfcb4de26b3e39c3ccc1ee805a606380a14bb0",
+      "otids\\app.py": "a34e86b333f035a75f838a1cd68349b6b2375e221e7d7eada215fd2948e63ac9",
+      "otids\\common.py": "20d9aa71462c5805add0925e396a46842c3eae99084fe2860728cbc48a8c76fe",
+      "otids\\data.py": "f3f8411e88afbb1c459befd22f542ae9e2cdb7d905e41af78b382d4278210d30",
+      "otids\\eda.py": "9acb7107995fc9ffbc1ba43dc38b44df3b85c942c000bf3430ed44122411cc48",
+      "otids\\integration.py": "c62a68cd199df0c044462fc69764b3bd5922aefa501a3839e74ecd3f0ed38019",
+      "otids\\ml.py": "4f26fb91a3e3091b9c478b87807127280e24d8d7f5bb9bb25a4f42f8d0eaf492",
+      "otids\\predict.py": "68e1ccf85ffd1533b701ee0df0054c4a3f10f18922addfb43ca9eddab91b7223",
+      "otids\\reports.py": "86e3acfc1e4947f87a9a2faa4818d4b7bacf697914e3e1b38b3c89c0ac613d04",
+      "otids\\schemas.py": "4694b1efea1e8e291bc87ed01d2cdc9a30da5d897acfd365fa391a35928738b6",
+      "otids\\security.py": "aa2f0e9c5382418493cb06cb6f2d17ed3dfa60e90a96c62c30eab5eb72a9264f",
+      "otids\\simulation.py": "ce5be4328d5963786ab3463228dede23c4c0f19e62e9df70ed994eb129a29b23",
+      "otids\\store.py": "4f1fd27b6b23ff105042d68e0d570ea17612c434217dd8eb0775c71fec121dbb",
+      "otids\\threats.py": "5653602bc8f5813e5fae1801ae2fcd2b250c8a54976a6faaf3d649bfe293a2f6"
+    },
+    "test": {
+      "n": 1440,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "average_precision": 0.9999999999999999,
+      "pr_auc": 0.9999999999999999,
+      "roc_auc": 1.0,
+      "false_positive_rate": 0.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "confusion_matrix": [
+        [
+          1200,
+          0
+        ],
+        [
+          0,
+          240
+        ]
+      ],
+      "classification_report": {
+        "normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1200.0
+        },
+        "attaque": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 240.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1440.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1440.0
+        }
+      },
+      "attack_detection": {
+        "S1": {
+          "support": 120,
+          "alerts": 120,
+          "alert_rate": 1.0
+        },
+        "S2": {
+          "support": 120,
+          "alerts": 120,
+          "alert_rate": 1.0
+        },
+        "normal": {
+          "support": 1200,
+          "alerts": 0,
+          "alert_rate": 0.0
+        }
+      }
+    },
+    "prospective_evidence": "simulation-prospective.json"
+  }
+}

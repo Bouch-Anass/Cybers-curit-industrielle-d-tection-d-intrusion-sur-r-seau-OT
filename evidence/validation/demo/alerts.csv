@@ -1,0 +1,2 @@
+id,created,model_id,score,severity,status,protocol,category
+44,2026-11-22T14:31:01.126+00:00,72af5e7fc5aa48628b20085c59823f5f,0.9999995567792749,high,false_positive,tcp,non_determine

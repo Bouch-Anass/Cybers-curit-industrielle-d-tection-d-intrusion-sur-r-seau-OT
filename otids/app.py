@@ -3,12 +3,15 @@ import csv
 import io
 import json
 import logging
+import os
 import shutil
 import sqlite3
 import threading
 import time
 import uuid
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from itertools import islice
 from pathlib import Path
 
 import pandas as pd
@@ -17,12 +20,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .common import FEATURES, ROOT, SCHEMA, SOURCE, STATE, now, save_json
+from .common import ROOT, SCHEMA, SOURCE, STATE, now, save_json, sha256
 from .data import read_dataset
 from .ml import Detector, train
-from .integration import verify_handoff
+from .integration import read_replay, verify_handoff
 from .security import posture
 from .schemas import InferenceRequest, ReplayRequest, TrainRequest, TriageRequest
+from .simulation import DEMO_SEED, conduit_violation, simulate
 from .store import Store
 
 
@@ -30,7 +34,7 @@ def create_app(state_dir=STATE, handoff_dir=None):
     directory = Path(state_dir)
     directory.mkdir(parents=True, exist_ok=True)
     store = Store(directory / "otids.sqlite3")
-    handoff_directory = Path(handoff_dir) if handoff_dir is not None else ROOT / "artifacts" / "ids_model"
+    handoff_directory = Path(handoff_dir or os.environ.get("OTIDS_HANDOFF_DIR", ROOT / "artifacts" / "ids_model"))
     model_lock, training_lock, replay_lock = threading.Lock(), threading.Lock(), threading.Lock()
     detector = None
     model_error = "Aucun modèle activé. Importez, entraînez puis activez un modèle."
@@ -100,8 +104,23 @@ def create_app(state_dir=STATE, handoff_dir=None):
 
     def run_worker(fn):
         thread = threading.Thread(target=fn, daemon=True)
-        workers.append(thread)
         thread.start()
+        workers.append(thread)
+
+    def start_job(job_id, kind, detail, metadata, work, lock):
+        """Transfer the operation lock to a worker only after recording the job."""
+        try:
+            with store.connect() as db:
+                db.execute("INSERT INTO jobs VALUES(?,?,?,?,?)", (job_id, kind, "queued", detail, now()))
+                store.audit(f"{kind}_started", job_id, metadata, db=db)
+            try:
+                run_worker(work)
+            except Exception:
+                job_update(job_id, "failed", "Impossible de démarrer le traitement.")
+                raise
+        except Exception:
+            lock.release()
+            raise
 
     def job_update(job_id, state, detail):
         store.execute("UPDATE jobs SET state=?, detail=? WHERE id=?", (state, detail, job_id))
@@ -135,11 +154,18 @@ def create_app(state_dir=STATE, handoff_dir=None):
 
     @app.get("/v1/overview")
     def overview():
-        counts = store.rows("SELECT COUNT(*) AS flows, COALESCE(SUM(prediction='attaque'),0) AS detections FROM events")[0]
-        counts.update(store.rows("SELECT COUNT(*) AS alerts, COALESCE(SUM(status='new'),0) AS new_alerts, COALESCE(SUM(status='false_positive'),0) AS triaged_false_positives FROM alerts")[0])
+        counts = store.rows("""SELECT
+            COUNT(*) AS flows,
+            COUNT(CASE WHEN e.prediction='attaque' THEN 1 END) AS detections,
+            COUNT(a.id) AS alerts,
+            COUNT(CASE WHEN a.id IS NOT NULL AND e.prediction='normal' THEN 1 END) AS rule_only_alerts,
+            COUNT(CASE WHEN a.status='new' THEN 1 END) AS new_alerts,
+            COUNT(CASE WHEN a.status='false_positive' THEN 1 END) AS triaged_false_positives
+            FROM events e LEFT JOIN alerts a ON a.event_id=e.id""")[0]
         return {"counts": counts, "model": detector.report if detector else None, "model_error": model_error,
             "protocols": store.rows("SELECT protocol, COUNT(*) AS count FROM events GROUP BY protocol ORDER BY count DESC"),
-            "timeline": store.rows("SELECT substr(created,1,16) AS minute, COUNT(*) AS flows, SUM(prediction='attaque') AS alerts FROM events GROUP BY minute ORDER BY minute DESC LIMIT 20")[::-1],
+            "timeline": store.rows("""SELECT substr(e.created,1,16) AS minute, COUNT(*) AS flows, COUNT(a.id) AS alerts
+                FROM events e LEFT JOIN alerts a ON a.event_id=e.id GROUP BY minute ORDER BY minute DESC LIMIT 20""")[::-1],
             "jobs": store.rows("SELECT * FROM jobs ORDER BY created DESC LIMIT 8"),
             "mode": "Laboratoire local · données rejouées · aucune collecte réseau", "auth": "Session locale unique, sans authentification multi-utilisateur"}
 
@@ -151,6 +177,9 @@ def create_app(state_dir=STATE, handoff_dir=None):
     def builtin():
         if not SOURCE.exists():
             raise HTTPException(404, "Placez le CSV officiel dans data/raw/train_test_network.csv ou utilisez l'import CSV.")
+        expected = json.loads((ROOT / "evidence/dataset-source.json").read_text(encoding="utf-8"))["sha256"]
+        if sha256(SOURCE) != expected:
+            raise HTTPException(422, "Empreinte différente de la source officielle. Utilisez l'import CSV pour un autre corpus.")
         return import_file(SOURCE, SOURCE.name)
 
     @app.post("/v1/datasets/import")
@@ -179,26 +208,28 @@ def create_app(state_dir=STATE, handoff_dir=None):
             raise HTTPException(404, "Corpus introuvable.")
         if not (directory / "datasets" / f"{body.dataset_id}.csv").is_file():
             raise HTTPException(409, "Ce corpus contient seulement la provenance du modèle importé. Importez le CSV pour entraîner.")
+        quality = json.loads(rows[0]["quality"])
+        if quality.get("preparation") != "split-before-cleaning-v1":
+            raise HTTPException(409, "Réimportez le CSV source pour utiliser le protocole de séparation avant nettoyage.")
         if not training_lock.acquire(blocking=False):
             raise HTTPException(409, "Un entraînement est déjà en cours.")
         job_id = uuid.uuid4().hex
-        store.execute("INSERT INTO jobs VALUES(?,?,?,?,?)", (job_id, "training", "queued", "En attente", now()))
-        store.audit("training_started", job_id, {"dataset_id": body.dataset_id})
         def work():
             try:
                 frame = pd.read_csv(directory / "datasets" / f"{body.dataset_id}.csv", dtype={"fingerprint": str, "group": str})
-                report = train(frame, json.loads(rows[0]["quality"]), directory / "models" / job_id, job_id,
+                report = train(frame, quality, directory / "models" / job_id, job_id,
                     lambda detail: job_update(job_id, "running", detail))
-                store.execute("INSERT INTO models VALUES(?,?,?,?)", (job_id, body.dataset_id, now(), json.dumps(report)))
-                job_update(job_id, "completed", "Modèle candidat prêt. Activation explicite requise.")
-                store.audit("training_completed", job_id, {"selected": report["selected_model"], "test_f1": report["test"]["f1"]})
+                with store.connect() as db:
+                    db.execute("INSERT INTO models VALUES(?,?,?,?)", (job_id, body.dataset_id, now(), json.dumps(report)))
+                    db.execute("UPDATE jobs SET state=?,detail=? WHERE id=?", ("completed", "Modèle candidat prêt. Activation explicite requise.", job_id))
+                    store.audit("training_completed", job_id, {"selected": report["selected_model"], "test_f1": report["test"]["f1"]}, db=db)
             except Exception as exc:
                 logging.exception("Training failure")
                 job_update(job_id, "failed", str(exc)[:500])
                 store.audit("training_failed", job_id, {"error": str(exc)[:500]})
             finally:
                 training_lock.release()
-        run_worker(work)
+        start_job(job_id, "training", "En attente", {"dataset_id": body.dataset_id}, work, training_lock)
         return {"job_id": job_id}
 
     @app.get("/v1/jobs/{job_id}")
@@ -218,6 +249,7 @@ def create_app(state_dir=STATE, handoff_dir=None):
         if not training_lock.acquire(blocking=False):
             raise HTTPException(409, "Attendez la fin de l'entraînement ou de l'import.")
         staging = directory / "models" / ("import-" + uuid.uuid4().hex)
+        installed = None
         try:
             staging.mkdir(parents=True)
             # Copy to a private snapshot before loading, so a later export cannot change it.
@@ -231,25 +263,37 @@ def create_app(state_dir=STATE, handoff_dir=None):
             if store.rows("SELECT id FROM models WHERE id=?", (model_id,)):
                 raise HTTPException(409, "Cette version est déjà enregistrée ; activez le candidat existant.")
             destination = directory / "models" / model_id
-            if destination.exists():
-                raise ValueError("Un dossier porte déjà cet identifiant ; aucun fichier n'a été remplacé.")
             # Validation comparisons stay in the report; imported candidates are not loadable.
             for candidate in report["models"]:
                 candidate.pop("artifact", None)
                 candidate.pop("artifact_sha256", None)
+            recover = destination.exists()
+            if recover:
+                previous = dict(Detector(destination).report)
+                receipt = previous.pop("integration_verification", {})
+                if (receipt.get("run_id") != model_id or previous != report
+                        or sha256(destination / "replay.csv") != verification["replay_sha256"]):
+                    raise ValueError("Un dossier incompatible porte déjà cet identifiant.")
+                verification = receipt
             report["integration_verification"] = verification
             save_json(staging / "report.json", report)
-            staging.rename(destination)
             dataset_id = uuid.uuid4().hex
             quality = {**report["dataset"], "import_only": True}
             with store.connect() as db:
                 db.execute("INSERT INTO datasets VALUES(?,?,?)", (dataset_id, now(), json.dumps(quality)))
                 db.execute("INSERT INTO models VALUES(?,?,?,?)", (model_id, dataset_id, now(), json.dumps(report)))
                 store.audit("model_imported", model_id, verification, db=db)
+                if not recover:
+                    staging.rename(destination)
+                    installed = destination
             return {"model_id": model_id, "active": False, "verification": verification}
         except HTTPException:
             raise
         except Exception as exc:
+            if installed is not None:
+                shutil.rmtree(installed)  # This request created the directory before database commit.
+            if isinstance(exc, (sqlite3.Error, OSError)):
+                raise
             store.audit("model_import_rejected", "export-local", {"reason": str(exc)[:300]})
             raise HTTPException(422, "Import refusé : " + str(exc)[:300]) from exc
         finally:
@@ -274,19 +318,21 @@ def create_app(state_dir=STATE, handoff_dir=None):
     def model_activate(model_id: str):
         if not store.rows("SELECT id FROM models WHERE id=?", (model_id,)):
             raise HTTPException(404, "Modèle introuvable.")
-        if replay_lock.locked():
+        if not replay_lock.acquire(blocking=False):
             raise HTTPException(409, "Terminez le rejeu avant de changer de modèle.")
-        try:
-            # Validate fully before persisting the pointer or swapping the serving model.
-            candidate = Detector(directory / "models" / model_id)
-        except Exception as exc:
-            raise HTTPException(422, "Artefact invalide : empreinte, schéma ou fichier incorrect.") from exc
         nonlocal detector, model_error
-        with model_lock:
-            with store.connect() as db:
-                db.execute("INSERT OR REPLACE INTO settings VALUES('active_model',?)", (model_id,))
-                store.audit("model_activated", model_id, {"threshold": candidate.report["threshold"]}, db=db)
-            detector, model_error = candidate, None
+        try:
+            try:
+                candidate = Detector(directory / "models" / model_id)
+            except Exception as exc:
+                raise HTTPException(422, "Artefact invalide : empreinte, schéma ou fichier incorrect.") from exc
+            with model_lock:
+                with store.connect() as db:
+                    db.execute("INSERT OR REPLACE INTO settings VALUES('active_model',?)", (model_id,))
+                    store.audit("model_activated", model_id, {"threshold": candidate.report["threshold"]}, db=db)
+                detector, model_error = candidate, None
+        finally:
+            replay_lock.release()
         return {"model_id": model_id, "active": True}
 
     @app.post("/v1/inference")
@@ -299,23 +345,37 @@ def create_app(state_dir=STATE, handoff_dir=None):
 
     @app.post("/v1/replay", status_code=202)
     def replay(body: ReplayRequest):
-        model = active_detector()
         if not replay_lock.acquire(blocking=False):
             raise HTTPException(409, "Un rejeu est déjà en cours.")
+        try:
+            model = active_detector()
+        except HTTPException:
+            replay_lock.release()
+            raise
         stop_event.clear()
         job_id = uuid.uuid4().hex
-        store.execute("INSERT INTO jobs VALUES(?,?,?,?,?)", (job_id, "replay", "queued", "Préparation du rejeu", now()))
-        store.audit("replay_started", job_id, {"model_id": model.report["run_id"], "count": body.count, "target_rate": body.rate})
         def work():
             try:
-                rows = pd.read_csv(model.directory / "replay.csv").head(body.count)
+                if body.scenario in {"ot", "ot_nominal"}:
+                    sample = simulate(DEMO_SEED, 10, profile="holdout")
+                    eligible = (row for row in sample if body.scenario == "ot" or row["label"] == 0)
+                    simulated = islice(eligible, body.count)
+                    rows = [(row["flow"], row["scenario"], {
+                        **row["context"], "observed_at": row["observed_at"],
+                        "conduit_alert": conduit_violation(row["context"]),
+                    }) for row in simulated]
+                else:
+                    flows, labels, _ = read_replay(model.directory / "replay.csv", model.report.get("replay_sha256"))
+                    rows = [(flow, truth, None) for flow, truth in islice(zip(flows, labels), body.count)]
                 count = 0
                 start = time.monotonic()
-                for _, row in rows.iterrows():
+                job_update(job_id, "running", f"0/{len(rows)} flux analysés")
+                triggered = 0
+                for flow, truth, observation in rows:
                     if stop_event.is_set():
                         break
-                    flow = row[FEATURES].to_dict()
-                    store.record_predictions([flow], model.predict([flow]), "replay", [str(row["type"])])
+                    results = store.record_predictions([flow], model.predict([flow]), "replay_ot" if observation else "replay", [truth], [observation])
+                    triggered += int("alert_id" in results[0])
                     count += 1
                     if count % 10 == 0:
                         job_update(job_id, "running", f"{count}/{len(rows)} flux analysés")
@@ -323,15 +383,18 @@ def create_app(state_dir=STATE, handoff_dir=None):
                     if wait > 0:
                         stop_event.wait(wait)
                 state = "stopped" if stop_event.is_set() else "completed"
-                job_update(job_id, state, f"{count} flux analysés ; durée {time.monotonic()-start:.1f} s")
-                store.audit("replay_" + state, job_id, {"count": count, "elapsed_seconds": time.monotonic() - start})
+                elapsed = time.monotonic() - start
+                with store.connect() as db:
+                    db.execute("UPDATE jobs SET state=?,detail=? WHERE id=?", (state, f"{count} flux analysés en {elapsed:.1f} s.", job_id))
+                    store.audit("replay_" + state, job_id, {"count": count, "alerts": triggered, "elapsed_seconds": elapsed}, db=db)
             except Exception as exc:
                 logging.exception("Replay failure")
                 job_update(job_id, "failed", str(exc)[:500])
                 store.audit("replay_failed", job_id, {"error": str(exc)[:500]})
             finally:
                 replay_lock.release()
-        run_worker(work)
+        start_job(job_id, "replay", "Préparation du rejeu", {"model_id": model.report["run_id"],
+            "count": body.count, "target_rate": body.rate, "scenario": body.scenario}, work, replay_lock)
         return {"job_id": job_id}
 
     @app.post("/v1/replay/stop")
@@ -340,6 +403,10 @@ def create_app(state_dir=STATE, handoff_dir=None):
         return {"stop_requested": True}
 
     def alert_query(status=None, severity=None, protocol=None, category=None, since=None, until=None):
+        if since and until and utc_stamp(since) > utc_stamp(until):
+            raise HTTPException(422, "La date de début doit précéder la date de fin.")
+        since = utc_stamp(since) if since else None
+        until = utc_stamp(until) if until else None
         parts, params = [], []
         for column, value, operator in [("status", status, "="), ("severity", severity, "="), ("protocol", protocol, "="), ("category", category, "="), ("created", since, ">="), ("created", until, "<=")]:
             if value:
@@ -347,9 +414,13 @@ def create_app(state_dir=STATE, handoff_dir=None):
                 params.append(value)
         return " WHERE " + " AND ".join(parts) if parts else "", params
 
+    def utc_stamp(value):
+        aware = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+        return aware.astimezone(timezone.utc).isoformat(timespec="milliseconds")
+
     @app.get("/v1/alerts")
     def alerts(status: str | None = None, severity: str | None = None, protocol: str | None = None, category: str | None = None,
-            since: str | None = None, until: str | None = None, offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100)):
+            since: datetime | None = None, until: datetime | None = None, offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100)):
         where, params = alert_query(status, severity, protocol, category, since, until)
         total = store.rows("SELECT COUNT(*) AS n FROM alerts a" + where, params)[0]["n"]
         items = store.rows("SELECT a.*, e.service, e.source, e.truth FROM alerts a JOIN events e ON a.event_id=e.id" + where + " ORDER BY a.id DESC LIMIT ? OFFSET ?", params + [limit, offset])
@@ -359,11 +430,13 @@ def create_app(state_dir=STATE, handoff_dir=None):
 
     @app.get("/v1/alerts/{alert_id}")
     def alert(alert_id: int):
-        rows = store.rows("SELECT a.*, e.flow, e.source, e.truth FROM alerts a JOIN events e ON a.event_id=e.id WHERE a.id=?", (alert_id,))
+        rows = store.rows("""SELECT a.*, e.flow, e.source, e.truth, e.prediction, e.observation
+            FROM alerts a JOIN events e ON a.event_id=e.id WHERE a.id=?""", (alert_id,))
         if not rows:
             raise HTTPException(404, "Alerte introuvable.")
         result = rows[0]
         result["flow"], result["explanation"] = json.loads(result["flow"]), json.loads(result["explanation"])
+        result["observation"] = json.loads(result["observation"]) if result["observation"] else None
         result["history"] = store.rows("SELECT * FROM audit WHERE action='alert_triaged' AND target=? ORDER BY id", (str(alert_id),))
         result["mitre"] = {"technique": None, "reason": "Non déterminé : un score de flux binaire ne suffit pas à justifier une technique ATT&CK for ICS."}
         return result
@@ -390,7 +463,7 @@ def create_app(state_dir=STATE, handoff_dir=None):
         return store.rows("SELECT * FROM audit ORDER BY id DESC LIMIT 200")
 
     @app.get("/v1/exports/alerts.csv")
-    def export_alerts(status: str | None = None, severity: str | None = None, protocol: str | None = None, category: str | None = None, since: str | None = None, until: str | None = None):
+    def export_alerts(status: str | None = None, severity: str | None = None, protocol: str | None = None, category: str | None = None, since: datetime | None = None, until: datetime | None = None):
         where, params = alert_query(status, severity, protocol, category, since, until)
         rows = store.rows("SELECT a.id,a.created,a.model_id,a.score,a.severity,a.status,a.protocol,a.category FROM alerts a" + where + " ORDER BY a.id", params)
         stream = io.StringIO()

@@ -1,0 +1,125 @@
+{
+  "method": "Paires d'hôtes bidirectionnelles (60/20/20 des groupes). Validation de diagnostic et test interne conservés intacts. Les chevauchements de vecteurs sont retirés de l'entraînement",
+  "seed": 42,
+  "rows_before_cross_split_purge": {
+    "train": 152459,
+    "validation": 34339,
+    "test": 24245
+  },
+  "training_cleaning": {
+    "shared_vectors_removed": 24391,
+    "conflicting_labels_removed": 54,
+    "within_group_duplicates_removed": 60511
+  },
+  "partitions": {
+    "train": {
+      "rows": 67503,
+      "groups": 555,
+      "attacks": 54235,
+      "normal": 13268,
+      "classes": {
+        "injection": 15794,
+        "normal": 13268,
+        "password": 10487,
+        "ddos": 7748,
+        "dos": 7391,
+        "xss": 4686,
+        "scanning": 3611,
+        "backdoor": 2547,
+        "ransomware": 1388,
+        "mitm": 583
+      }
+    },
+    "validation": {
+      "rows": 34339,
+      "groups": 201,
+      "attacks": 27047,
+      "normal": 7292,
+      "classes": {
+        "ddos": 9975,
+        "normal": 7292,
+        "dos": 5063,
+        "password": 3979,
+        "scanning": 3455,
+        "injection": 2376,
+        "xss": 1879,
+        "mitm": 315,
+        "backdoor": 5
+      }
+    },
+    "test": {
+      "rows": 24245,
+      "groups": 201,
+      "attacks": 16579,
+      "normal": 7666,
+      "classes": {
+        "normal": 7666,
+        "xss": 5001,
+        "scanning": 4620,
+        "dos": 3470,
+        "injection": 1700,
+        "password": 1636,
+        "mitm": 119,
+        "ransomware": 25,
+        "backdoor": 5,
+        "ddos": 3
+      }
+    }
+  },
+  "group_overlap": {
+    "train/validation": 0,
+    "train/test": 0,
+    "validation/test": 0
+  },
+  "feature_overlap": {
+    "train/validation": 0,
+    "train/test": 0,
+    "validation/test": 952
+  },
+  "train_test_endpoints": {
+    "shared_endpoints": 59,
+    "test_endpoints": 203,
+    "test_flows_with_seen_endpoint": 24245
+  },
+  "selection_folds": [
+    {
+      "fold": 1,
+      "train_rows": 45928,
+      "validation_rows": 41772,
+      "normal": 10139,
+      "attacks": 31633,
+      "groups": 242,
+      "training_cleaning": {
+        "shared_vectors_removed": 14570,
+        "conflicting_labels_removed": 0,
+        "within_group_duplicates_removed": 25798
+      }
+    },
+    {
+      "fold": 2,
+      "train_rows": 49318,
+      "validation_rows": 41771,
+      "normal": 10138,
+      "attacks": 31633,
+      "groups": 236,
+      "training_cleaning": {
+        "shared_vectors_removed": 10667,
+        "conflicting_labels_removed": 0,
+        "within_group_duplicates_removed": 26312
+      }
+    },
+    {
+      "fold": 3,
+      "train_rows": 37217,
+      "validation_rows": 44525,
+      "normal": 12896,
+      "attacks": 31629,
+      "groups": 77,
+      "training_cleaning": {
+        "shared_vectors_removed": 1967,
+        "conflicting_labels_removed": 0,
+        "within_group_duplicates_removed": 44359
+      }
+    }
+  ]
+}

@@ -6,16 +6,16 @@ Ce README sert de point d'entrée et de suivi vivant du projet. Il est mis à jo
 
 ## État actuel
 
-**Dernière mise à jour : 2 novembre 2026**
+**Dernière mise à jour · 22 novembre 2026**
 
 | Élément | Situation |
 | --- | --- |
-| Étape actuelle | Prototype local fonctionnel ; volet ML disponible ; volet Personne 3 : réception du modèle, vue sécurité, démonstration et preuves locales |
+| Étape actuelle | Prototype local, évaluation rétrospective ToN_IoT et validation indépendante sur une cellule OT simulée |
 | Livrables disponibles | Application, API, pipeline ML, tests, captures et enregistrements d'exécution ; cartographie des menaces et bonnes pratiques de sécurisation |
 | Implémentation | Python / scikit-learn / FastAPI, interface web en français, SQLite local |
 | Données et modèles | CSV ToN_IoT officiel et modèle entraîné disponibles localement ; fichiers volumineux exclus de Git |
-| Résultats expérimentaux | 19 384 flux de test ; gradient boosting retenu sur validation ; F1 0,926 ; rappel 99,8 % ; faux positifs 38,2 % (4,3 % sur validation) : cible opérationnelle non atteinte |
-| Prochaine étape | Remplacer la validation unique par une validation croisée par groupes pour la sélection et le seuil ; compléter authentification et déploiement isolé |
+| Résultats expérimentaux | ToN_IoT rétrospectif : FPR 1,3 %. Transfert direct à la simulation OT : FPR 100 %. Détection combinée avec un modèle entraîné sur la simulation OT : FPR 2,0 % et rappel 100 % sur 1 680 flux simulés. |
+| Prochaine étape | Revue du dossier de validation et des limites de la simulation |
 
 La présence d'un document indique qu'il est disponible pour revue ; elle ne signifie pas que ses propositions ont été validées ou implémentées.
 
@@ -49,12 +49,13 @@ Lire les documents dans l'ordre suivant pour passer du besoin à la conception.
 | --- | --- |
 | [07 - Cartographie des menaces](docs/07-cartographie-des-menaces.md) | Architecture de référence (zones et conduits), inventaire des actifs, matrice des flux autorisés, 10 scénarios d'attaque, registre des risques, correspondance ATT&CK for ICS v20, couverture du corpus ToN_IoT et angles morts de la détection par flux |
 | [08 - Bonnes pratiques de sécurisation](docs/08-bonnes-pratiques-securisation.md) | Mesures de défense en profondeur par couche, rattachées aux risques et à l'IEC 62443, réponse aux incidents et feuille de route |
+| [09 - Validation et guide](docs/09-validation-et-guide.md) | Protocole, reproduction Windows/Linux, guide de triage, critères, résultats et limites |
 
 ## Personne 3 : sécurisation, intégration et démonstration
 
 Le [dossier Personne 3](livrables/personne-3/README.md) relie les menaces aux protections et précise ce qui est implémenté, proposé ou à réaliser. L'interface contient une vue **Sécurité & intégration** et un import contrôlé de l'export local de Personne 2, suivi d'une activation explicite. Le prétraitement et le seuil ne sont pas modifiés.
 
-Pour retrouver l'état de démonstration séparé : `./run-personne3.ps1`, puis [http://127.0.0.1:8766](http://127.0.0.1:8766). Les [captures et enregistrements](livrables/personne-3/preuves/) sont dans le dossier de ce volet ; ils peuvent être versionnés lors d'une publication ultérieure. Aucun push n'est effectué par les scripts de démonstration.
+Le lancement `./run-personne3.ps1` ouvre un état de démonstration séparé à [http://127.0.0.1:8766](http://127.0.0.1:8766). Les [captures de novembre 2026](livrables/personne-3/preuves/) décrivent l'exécution historique avec le gradient boosting. Le [guide de validation](docs/09-validation-et-guide.md) décrit la nouvelle démonstration.
 
 ## Lancer le prototype
 
@@ -85,9 +86,11 @@ Dans l'interface : **Données & entraînement → Importer → Entraîner → É
 
 Le script produit `eda.md` (rapport d'exploration), `evaluation.md` (comparaison et résultats sur test), `model.joblib` et `report.json`. L'intégration utilise `from otids.predict import predict`, puis `predict(flux)` sur un dictionnaire, une liste ou un DataFrame. Chaque flux est validé avant le calcul du score.
 
+La [reproduction complète](docs/09-validation-et-guide.md) fixe aussi le modèle de simulation, exécute l'évaluation prospective et mesure le parcours de démonstration sur un état neuf.
+
 ## Notebooks d'entraînement
 
-Le dossier [notebooks/](notebooks/) reprend la démarche pas à pas, avec graphiques et commentaires. Chaque notebook est autonome : il n'importe que pandas, scikit-learn et matplotlib, jamais le paquet `otids`.
+Le dossier [notebooks/](notebooks/) reprend l'exploration et lit les résultats du pipeline commun. Les notebooks 01 à 05 utilisent l'export local créé par `scripts/train_model.py`.
 
 | Notebook | Contenu |
 | --- | --- |
@@ -95,10 +98,10 @@ Le dossier [notebooks/](notebooks/) reprend la démarche pas à pas, avec graphi
 | [01 - Régression logistique](notebooks/01_regression_logistique.ipynb) | Préparation, entraînement, choix du seuil sur validation, coefficients |
 | [02 - Arbre de décision](notebooks/02_arbre_de_decision.ipynb) | Idem, avec l'arbre et ses règles |
 | [03 - Forêt aléatoire](notebooks/03_foret_aleatoire.ipynb) | Idem, avec l'effet du nombre d'arbres et l'importance par permutation |
-| [04 - Gradient boosting](notebooks/04_gradient_boosting.ipynb) | Idem, avec la courbe de perte et l'arrêt anticipé |
-| [05 - Comparaison et test final](notebooks/05_comparaison_et_test_final.ipynb) | Sélection sur validation, ouverture unique du test, analyse des faux positifs |
+| [04 - Gradient boosting](notebooks/04_gradient_boosting.ipynb) | Paramètres, résultats hors pli et compromis rappel/FPR |
+| [05 - Comparaison et test final](notebooks/05_comparaison_et_test_final.ipynb) | Lecture des résultats exportés, du test rétrospectif et de la simulation prospective |
 
-Exécuter 01 à 04 avant 05 : chaque notebook de modèle enregistre son modèle dans `artifacts/notebooks/`, et le notebook 05 les recharge. Avec la même graine, les partitions, les seuils et les métriques sont identiques à ceux de `scripts/train_model.py`.
+Les notebooks utilisent directement les seuils, métriques et fichiers contrôlés produits par le pipeline.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r notebooks/requirements.txt
@@ -108,12 +111,12 @@ Exécuter 01 à 04 avant 05 : chaque notebook de modèle enregistre son modèle 
 
 ```mermaid
 flowchart LR
-    A[CSV officiel ToN_IoT] --> B[Validation et minimisation]
-    B --> C[Séparation par paires d'hôtes]
-    C --> D[Arbre de référence et forêt aléatoire]
-    D --> E[Modèle et seuil versionnés]
+    A[ToN_IoT ou sessions OT simulées] --> B[Validation du schéma et pseudonymisation]
+    B --> C[Séparation par paires ou sessions]
+    C --> D[Nettoyage train et comparaison sur trois plis]
+    D --> E[Modèle et seuil figés]
     E --> F[Activation explicite]
-    F --> G[API FastAPI et rejeu passif]
+    F --> G[API FastAPI et rejeu avec règle de conduit simulée]
     G --> H[SQLite : flux, alertes et audit]
     H --> I[Interface française et exports]
 ```
@@ -124,7 +127,7 @@ SQLite remplace PostgreSQL pour ce jalon local. Le service écoute uniquement su
 
 Les preuves historiques se trouvent localement dans `evidence/screenshots/` et `evidence/runs/`, ignorés par Git. Les preuves du volet Personne 3 se trouvent dans [livrables/personne-3/preuves/](livrables/personne-3/preuves/), avec un [manifeste d'intégrité](livrables/personne-3/preuves/manifest.json). Elles comprennent captures UI, réception du modèle, triage, audit, contrôles HTTP et résultats des tests. Le rapport final et la présentation restent à préparer.
 
-Le CSV ne contient pas de timestamps. La séparation utilise les paires d'hôtes, exclut les IP des variables ML et purge les vecteurs identiques entre partitions. Le seuil est choisi sur validation. Le modèle gradient boosting intégré pour Personne 3 conserve **38,2 % de faux positifs sur test**, contre 33,9 % pour la forêt aléatoire du 12 octobre. La cible opérationnelle n'est pas atteinte. La catégorie d'attaque affichée lors du rejeu provient du corpus et n'est pas une prédiction.
+Le CSV ToN_IoT ne contient pas d'horodatage. Les variables du modèle excluent les identifiants réseau. Le nettoyage dépendant des labels intervient après le découpage, dans l'entraînement. Le test historique du gradient boosting à 38,2 % de faux positifs reste documenté dans les preuves d'origine. Les résultats actuels utilisent un autre protocole et une autre partition rétrospective.
 
 ## Feuille de route
 
@@ -146,7 +149,7 @@ Cocher une étape seulement lorsque sa preuve est disponible dans le dépôt ou 
 | --- | --- | --- |
 | Corpus | ToN_IoT réseau officiel, téléchargé via UNSW | Ajouter une validation temporelle sur un nouveau corpus OT |
 | Technologies | FastAPI, scikit-learn, SQLite et interface web locale ; versions dans requirements.txt | Ajouter authentification, PostgreSQL et déploiement segmenté |
-| Évaluation | Quatre modèles, séparation des hôtes, seuil réglé sur validation, métriques et limites enregistrées | Réduire les faux positifs sans régler le seuil sur le test déjà consulté |
+| Évaluation | Quatre candidats, séparation par paires ou sessions et seuil choisi par validation groupée | Évaluer le protocole sur de nouvelles simulations avant toute extension de périmètre |
 
 Pour toute décision importante, conserver la date, le motif, les conséquences et un lien vers le document ou le commit correspondant.
 
@@ -184,6 +187,12 @@ Modèle à copier pour la prochaine entrée :
 ```
 
 ## Journal d'avancement
+
+### 2026-11-22 · Revue et validation de la simulation OT
+
+- Protocole révisé : séparation avant nettoyage, comparaison sur trois plis, test ToN_IoT rétrospectif et évaluation indépendante de la simulation.
+- Démonstration : règle de conduit hors ligne, contexte des alertes, triage, contrôle de la remise et reprise après incident.
+- Vérifications et écarts : voir le [dossier de validation](evidence/validation/) et le [guide](docs/09-validation-et-guide.md).
 
 ### 2026-11-02 - Personne 3 : réception, sécurité et démonstration
 

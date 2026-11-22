@@ -50,22 +50,30 @@ flowchart TB
     subgraph CELL["Cellule de contrôle · niveaux 0-1 · 10.10.1.0/24"]
         PLC1["PLC-01 · remplissage et dosage"]
         PLC2["PLC-02 · convoyeur"]
-        SIS["SIS-01 · automate de sécurité"]
         IO["IO-01 · capteurs et actionneurs"]
+    end
+    subgraph SAFETY["Zone de sûreté dédiée"]
+        SIS["SIS-01 · automate de sécurité"]
     end
     VENDOR -->|"C1 · VPN + MFA"| JUMP
     PCIT -->|"C2 · HTTPS"| HDMZ
     JUMP -->|"C3 · RDP"| ENG
     HIST -->|"C4 · réplication sortante"| HDMZ
     SCADA -->|"C5 · mises à jour, NTP"| PATCH
-    SCADA -->|"C6 · Modbus/TCP"| PLC1
-    HMI -->|"C6 · Modbus/TCP"| PLC2
-    SCADA -->|"C7 · lecture seule"| SIS
+    SCADA -->|"C6 · F01"| PLC1
+    SCADA -->|"C6 · F01"| PLC2
+    HMI -->|"C6 · F02"| PLC1
+    HMI -->|"C6 · F02"| PLC2
+    ENG -->|"C6 · F04, maintenance"| PLC1
+    ENG -->|"C6 · F04, maintenance"| PLC2
+    SCADA -->|"C7 · F03, lecture seule"| SIS
     PLC1 --- IO
     PLC2 --- IO
     SIS --- IO
     CELL -.->|"copie SPAN, réception seule"| IDS
 ```
+
+Le schéma présente les principaux conduits et représente les liaisons physiques de sûreté en traits simples. La matrice §4 précise tous les couples source/destination autorisés, les conditions de maintenance, la réplication, le NTP et le point d'observation. Les écritures réseau vers le SIS sont interdites.
 
 | Conduit | Zones reliées | Protection de base |
 | --- | --- | --- |
@@ -93,7 +101,7 @@ Il n'existe **aucun conduit direct entre la zone IT et la zone OT** : tout écha
 | ID | Actif | Zone · niveau | Fonction | Interfaces réseau | Criticité | Motif |
 | --- | --- | --- | --- | --- | --- | --- |
 | IO-01 | Capteurs et actionneurs (LT-101, FT-101, P-101, V-102, M-201, WT-201) | Cellule · 0 | Mesure et action physique | Câblage d'E/S, pas d'IP | 4 | Effet physique direct |
-| SIS-01 | Automate de sécurité | Cellule · 1 | Arrêt d'urgence, sécurité trop-plein | Modbus/TCP 502 en lecture seule ; programmation locale avec clé | 4 | Dernière barrière de sûreté ; ciblée par TRITON en 2017 |
+| SIS-01 | Automate de sécurité | Sûreté · 1 | Arrêt d'urgence, sécurité trop-plein | Modbus/TCP 502 en lecture seule ; programmation locale avec clé | 4 | Dernière barrière de sûreté de la ligne fictive |
 | ENG-01 | Station d'ingénierie | Opérations · 2 | Programmation et sauvegarde des automates | Protocoles de programmation ; RDP depuis JUMP-01 | 4 | Peut reprogrammer les automates : actif le plus puissant pour un attaquant |
 | PLC-01 | Automate de remplissage | Cellule · 1 | Régulation du niveau et du dosage | Modbus/TCP 502 (serveur) ; programmation | 3 | Une consigne erronée provoque un débordement ou un lot non conforme |
 | PLC-02 | Automate du convoyeur | Cellule · 1 | Pilotage du convoyeur et de la pesée | Modbus/TCP 502 (serveur) ; programmation | 3 | Arrêt de ligne, risque mécanique |
@@ -133,7 +141,7 @@ Le principe est le **refus par défaut** : tout flux absent de ce tableau est in
 | --- | --- | --- |
 | X01 | Zone IT ↔ zone opérations ou cellule, quel que soit le protocole | Un rançongiciel IT ne doit pas atteindre l'OT |
 | X02 | Internet ↔ DMZ ou OT, sauf F08 | Pas d'exposition directe |
-| X03 | Toute source autre que SCADA-01, IHM-01 et ENG-01 vers le port 502 des automates | Modbus n'authentifie pas l'émetteur |
+| X03 | Toute communication Modbus vers les PLC hors F01 et F02, et vers le SIS hors F03 | Le protocole du constructeur F04 est un flux de maintenance distinct |
 | X04 | Toute écriture ou programmation réseau vers SIS-01 | Préserver l'indépendance de la barrière de sûreté |
 | X05 | Connexion initiée par un automate | Un automate répond, il n'initie pas |
 | X06 | Flux sortant de l'OT vers Internet | Pas de canal de commande ni d'exfiltration |
@@ -297,7 +305,7 @@ ATT&CK for ICS n'a pas de tactique « Exfiltration » : le vol de données y rel
 
 ## 9. Corpus ToN_IoT et couverture de détection
 
-Ce tableau relie chaque type d'attaque du corpus d'entraînement à une menace de la cartographie. La même correspondance est codée dans `otids/threats.py`. Le rapport d'évaluation la reprend à chaque entraînement, avec une section « Couverture des risques » ; toute modification de ce tableau doit y être reportée. Taux de détection mesurés sur la partition de test :
+Ce tableau relie chaque type du corpus à une menace analogue de la cartographie. La correspondance est codée dans `otids/threats.py` et le rapport généré donne les effectifs de chaque exécution. Les chiffres ci-dessous documentent le résultat historique. Voir [Validation et guide](09-validation-et-guide.md) pour les nouvelles expériences et la portée de leurs preuves.
 - exécution `02cb8a5c1b67` du 31 octobre 2026 ;
 - modèle retenu : gradient boosting, seuil 0,06 ;
 - rapport généré par `scripts/train_model.py`.
@@ -317,10 +325,10 @@ Ce tableau relie chaque type d'attaque du corpus d'entraînement à une menace d
 
 **Limite principale :** ToN_IoT est un corpus IoT/IIoT dont les services sont des services IT (dns, http, ftp, ssl, smb). On y compte :
 - **aucun flux vers le port 502** (Modbus) ;
-- 13 flux vers le port 20000 (DNP3) ;
+- 13 flux vers le port 20000, associé à DNP3. Ce comptage ne confirme pas le protocole applicatif ;
 - aucun vers le port 4840 (OPC UA).
 
-Les taux ci-dessus mesurent donc la détection d'attaques de type IT dans un laboratoire IIoT. Ils ne mesurent **pas** la détection d'attaques sur les protocoles industriels. Les menaces S3, S7 et S10 n'ont aucun équivalent dans le corpus.
+Les taux historiques portent sur des événements de type IT dans un laboratoire IIoT. Dans la simulation tabulaire, S1 et S2 exercent des écarts de métadonnées. S3 et S7 exercent une règle sur le contexte observé, avec les actifs et l'opération fournis par la simulation. R04, R06 et S10 restent hors de la preuve directe. Aucun trafic ni procédé réel n'est utilisé.
 
 ## 10. Angles morts des métadonnées de flux
 

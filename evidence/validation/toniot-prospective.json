@@ -1,0 +1,243 @@
+{
+  "run_id": "9be5b9b06dce407d93dba0ef9c234527",
+  "model_sha256": "167a881d7c264441d1a6a50e2f5afb00659eb4ce0d1698b899c89a149d7fcfca",
+  "threshold": 0.555,
+  "holdout_sha256": "895912055e13801e62323673865a8426d96b4248107ab75320645dda65a40599",
+  "simulation_source_sha256": "ce5be4328d5963786ab3463228dede23c4c0f19e62e9df70ed994eb129a29b23",
+  "seed": 19067,
+  "profile": "transfer",
+  "sessions": 12,
+  "model": {
+    "n": 1680,
+    "accuracy": 0.2714285714285714,
+    "precision": 0.2753623188405797,
+    "recall": 0.95,
+    "f1": 0.42696629213483145,
+    "average_precision": 0.24865476285153093,
+    "pr_auc": 0.24711036030082106,
+    "roc_auc": 0.4393159722222222,
+    "false_positive_rate": 1.0,
+    "false_positives": 1200,
+    "false_negatives": 24,
+    "confusion_matrix": [
+      [
+        0,
+        1200
+      ],
+      [
+        24,
+        456
+      ]
+    ],
+    "classification_report": {
+      "normal": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 1200.0
+      },
+      "attaque": {
+        "precision": 0.2753623188405797,
+        "recall": 0.95,
+        "f1-score": 0.42696629213483145,
+        "support": 480.0
+      },
+      "accuracy": 0.2714285714285714,
+      "macro avg": {
+        "precision": 0.13768115942028986,
+        "recall": 0.475,
+        "f1-score": 0.21348314606741572,
+        "support": 1680.0
+      },
+      "weighted avg": {
+        "precision": 0.07867494824016563,
+        "recall": 0.2714285714285714,
+        "f1-score": 0.12199036918138043,
+        "support": 1680.0
+      }
+    },
+    "attack_detection": {
+      "S1": {
+        "support": 120,
+        "alerts": 101,
+        "alert_rate": 0.8416666666666667
+      },
+      "S2": {
+        "support": 120,
+        "alerts": 115,
+        "alert_rate": 0.9583333333333334
+      },
+      "S3": {
+        "support": 120,
+        "alerts": 120,
+        "alert_rate": 1.0
+      },
+      "S7": {
+        "support": 120,
+        "alerts": 120,
+        "alert_rate": 1.0
+      },
+      "normal": {
+        "support": 1200,
+        "alerts": 1200,
+        "alert_rate": 1.0
+      }
+    }
+  },
+  "conduit_rule": {
+    "n": 1680,
+    "accuracy": 0.9285714285714286,
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571,
+    "average_precision": 0.8214285714285714,
+    "pr_auc": 0.9107142857142857,
+    "roc_auc": 0.875,
+    "false_positive_rate": 0.0,
+    "false_positives": 0,
+    "false_negatives": 120,
+    "confusion_matrix": [
+      [
+        1200,
+        0
+      ],
+      [
+        120,
+        360
+      ]
+    ],
+    "classification_report": {
+      "normal": {
+        "precision": 0.9090909090909091,
+        "recall": 1.0,
+        "f1-score": 0.9523809523809523,
+        "support": 1200.0
+      },
+      "attaque": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1-score": 0.8571428571428571,
+        "support": 480.0
+      },
+      "accuracy": 0.9285714285714286,
+      "macro avg": {
+        "precision": 0.9545454545454546,
+        "recall": 0.875,
+        "f1-score": 0.9047619047619047,
+        "support": 1680.0
+      },
+      "weighted avg": {
+        "precision": 0.9350649350649349,
+        "recall": 0.9285714285714286,
+        "f1-score": 0.9251700680272108,
+        "support": 1680.0
+      }
+    },
+    "attack_detection": {
+      "S1": {
+        "support": 120,
+        "alerts": 120,
+        "alert_rate": 1.0
+      },
+      "S2": {
+        "support": 120,
+        "alerts": 0,
+        "alert_rate": 0.0
+      },
+      "S3": {
+        "support": 120,
+        "alerts": 120,
+        "alert_rate": 1.0
+      },
+      "S7": {
+        "support": 120,
+        "alerts": 120,
+        "alert_rate": 1.0
+      },
+      "normal": {
+        "support": 1200,
+        "alerts": 0,
+        "alert_rate": 0.0
+      }
+    }
+  },
+  "combined": {
+    "n": 1680,
+    "accuracy": 0.28273809523809523,
+    "precision": 0.2835820895522388,
+    "recall": 0.9895833333333334,
+    "f1": 0.4408352668213457,
+    "average_precision": 0.2836042999289268,
+    "pr_auc": 0.6380708066808812,
+    "roc_auc": 0.4947916666666667,
+    "false_positive_rate": 1.0,
+    "false_positives": 1200,
+    "false_negatives": 5,
+    "confusion_matrix": [
+      [
+        0,
+        1200
+      ],
+      [
+        5,
+        475
+      ]
+    ],
+    "classification_report": {
+      "normal": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 1200.0
+      },
+      "attaque": {
+        "precision": 0.2835820895522388,
+        "recall": 0.9895833333333334,
+        "f1-score": 0.4408352668213457,
+        "support": 480.0
+      },
+      "accuracy": 0.28273809523809523,
+      "macro avg": {
+        "precision": 0.1417910447761194,
+        "recall": 0.4947916666666667,
+        "f1-score": 0.22041763341067286,
+        "support": 1680.0
+      },
+      "weighted avg": {
+        "precision": 0.08102345415778252,
+        "recall": 0.28273809523809523,
+        "f1-score": 0.12595293337752736,
+        "support": 1680.0
+      }
+    },
+    "attack_detection": {
+      "S1": {
+        "support": 120,
+        "alerts": 120,
+        "alert_rate": 1.0
+      },
+      "S2": {
+        "support": 120,
+        "alerts": 115,
+        "alert_rate": 0.9583333333333334
+      },
+      "S3": {
+        "support": 120,
+        "alerts": 120,
+        "alert_rate": 1.0
+      },
+      "S7": {
+        "support": 120,
+        "alerts": 120,
+        "alert_rate": 1.0
+      },
+      "normal": {
+        "support": 1200,
+        "alerts": 1200,
+        "alert_rate": 1.0
+      }
+    }
+  },
+  "model_fpr_target_met": false,
+  "scope": "Évaluation prospective sur simulation tabulaire. Les règles lisent du contexte fourni par le simulateur. Aucune collecte réseau."
+}

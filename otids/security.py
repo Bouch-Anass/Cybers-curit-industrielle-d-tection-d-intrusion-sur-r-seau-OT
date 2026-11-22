@@ -15,9 +15,9 @@ CONTROLS = [
 THREATS = [
     {"threat": "Reconnaissance / scan (R01)", "detect": "Score binaire sur flux ; label scanning uniquement comme vérité terrain.", "reduce": "ACL entre zones, fermeture des services inutiles, revue des nouvelles communications.", "status": "Conception industrielle ; score et alertes implémentés"},
     {"threat": "Déni de service (R02)", "detect": "Anomalies de volumes/paquets ; alertes du modèle avec faux positifs possibles.", "reduce": "Segmentation, filtrage et limitation de débit validés avec les exploitants OT.", "status": "Conception industrielle ; aucun blocage automatique"},
-    {"threat": "Commande PLC non autorisée (R03)", "detect": "Pas de preuve Modbus ; envisager une règle source/destination/port et inspection des fonctions.", "reduce": "Refus par défaut, autorisation des seuls conduits nécessaires vers les PLC.", "status": "Proposé ; non implémenté et non validé sur ToN_IoT"},
+    {"threat": "Commande PLC non autorisée (R03)", "detect": "Le rejeu OT fournit un contexte source, destination et opération à la règle de conduit.", "reduce": "Refus par défaut, autorisation des seuls conduits nécessaires vers les PLC.", "status": "Règle évaluée sur des enregistrements simulés ; inspection réseau à valider"},
     {"threat": "Compte HMI / accès distant volé (R06)", "detect": "Journaux d'authentification nécessaires ; le score de flux ne prouve pas un vol de compte.", "reduce": "Comptes nominatifs, moindre privilège, bastion, MFA sur accès distant compatible.", "status": "Proposé ; aucune authentification multi-utilisateur"},
-    {"threat": "Malware / rançongiciel (R04)", "detect": "Surveillance hôte et réseau complémentaire ; ransomware absent du test actuel.", "reduce": "Isolation des zones, liste d'applications autorisées, sauvegardes et restauration testée.", "status": "Proposé ; couverture de détection non démontrée"},
+    {"threat": "Malware / rançongiciel (R04)", "detect": "Surveillance hôte et réseau complémentaire ; effectif ToN_IoT insuffisant et scénario hors de la simulation OT.", "reduce": "Isolation des zones, liste d'applications autorisées, sauvegardes et restauration testée.", "status": "Proposé ; couverture de détection non démontrée"},
 ]
 
 
@@ -29,4 +29,5 @@ def posture(model=None):
         "controls": CONTROLS, "threats": THREATS,
         "model": {"id": model["run_id"], "name": model["selected_model"], "threshold": model["threshold"],
             "test_fpr": model["test"]["false_positive_rate"], "fpr_target_met_on_test": model["test"]["false_positive_rate"] <= .05,
+            "test_scope": model.get("test_scope", "Test historique"), "prospective": model.get("prospective"),
             "handoff": model.get("integration_verification")} if model else None}

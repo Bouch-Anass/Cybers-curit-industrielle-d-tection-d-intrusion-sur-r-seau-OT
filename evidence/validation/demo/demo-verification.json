@@ -1,0 +1,36 @@
+{
+  "verified_at": "2026-11-22T14:31:08.208+00:00",
+  "run_id": "72af5e7fc5aa48628b20085c59823f5f",
+  "dataset_sha256": "ef80fa8e79d907b06a39294a2bf356fa99c6eb3d2fe0a5a7b315653c12a83fa1",
+  "official_source_verified": true,
+  "restart_verified": true,
+  "web_ui_required_for_replay": false,
+  "model_sha256": "82c614bb434f548bd358cdf0f8d225499834dc116cf2e3038665eba871e3d94a",
+  "replay_nominal": {
+    "count": 100,
+    "alerts": 2,
+    "elapsed_seconds": 2.3280000002123415,
+    "alerts_per_replay_minute": 51.54639174787567
+  },
+  "replay_mixed": {
+    "count": 140,
+    "alerts": 42,
+    "elapsed_seconds": 3.265000000130385,
+    "alerts_per_replay_minute": 771.8223583152728
+  },
+  "latency": {
+    "samples": 40,
+    "http_p95_ms": 76.58023992553353,
+    "target_ms": 500,
+    "passed": true
+  },
+  "checks": [
+    "startup without model",
+    "invalid input rejected",
+    "explicit activation",
+    "offline replay",
+    "false-positive triage",
+    "filtered export",
+    "model and alert restored after restart"
+  ]
+}

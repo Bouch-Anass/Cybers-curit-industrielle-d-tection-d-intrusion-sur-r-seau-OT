@@ -1,0 +1,6 @@
+# Use the same file bytes for validation checksums on Windows and Linux.
+otids/*.py text eol=lf
+otids/static/* text eol=lf
+scripts/*.py text eol=lf
+evidence/validation/** text=auto eol=lf
+evidence/validation/**/*.png binary

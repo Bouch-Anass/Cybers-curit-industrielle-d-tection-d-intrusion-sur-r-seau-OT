@@ -34,6 +34,7 @@ class TrainRequest(BaseModel):
 class ReplayRequest(BaseModel):
     count: int = Field(default=100, ge=1, le=1000)
     rate: int = Field(default=10, ge=1, le=50)
+    scenario: Literal["corpus", "ot", "ot_nominal"] = "corpus"
 
 
 class TriageRequest(BaseModel):

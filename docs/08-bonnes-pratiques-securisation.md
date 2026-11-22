@@ -42,7 +42,7 @@ La colonne « FR » renvoie aux exigences fondamentales de l'IEC 62443 :
 | M2.1 | Refus par défaut entre zones. Aucun conduit direct IT ↔ OT. Aucun hôte connecté à deux zones à la fois | R02, R04 | FR5 | Recenser les flux réels avant de bloquer, pour ne pas couper un échange oublié |
 | M2.2 | Réplication de l'historian initiée depuis l'OT et à sens unique ; passerelle unidirectionnelle en option. Aucun flux de l'OT vers Internet | R08 | FR5 | Les rapports IT n'utilisent que la réplique |
 | M2.3 | Réseau dédié pour SIS-01 : lecture seule depuis la supervision, programmation uniquement en local | R07 | FR5 | Exigence d'indépendance de la fonction de sûreté |
-| M2.4 | Pare-feu industriel avec inspection Modbus. Il n'autorise que les sources F01 à F04 et, pour chaque source, les codes fonction utiles : écriture (FC 05/06/15/16) seulement pour SCADA-01 et IHM-01, lecture seule partout ailleurs. Il peut aussi limiter les plages de registres | R03 | FR5, FR3 | Mettre d'abord en mode observation pour établir la liste réelle |
+| M2.4 | Préparer en observation une politique Modbus pour F01 et F02 (SCADA/IHM vers les PLC, opérations nécessaires uniquement), et F03 (SCADA vers SIS, lecture seule). Autoriser F04 séparément, via le protocole constructeur et pendant la fenêtre de maintenance approuvée | R03 | FR5, FR3 | Vérifier les flux et la compatibilité en laboratoire avant toute application sur site |
 | M2.5 | Isoler chaque service de la DMZ dans son segment ; HIST-DMZ ne peut initier aucune connexion vers l'OT | R09 | FR5 | — |
 
 ### M3 – Accès et identités
@@ -122,9 +122,15 @@ Le risque R04 reste moyen : un rançongiciel peut encore atteindre la DMZ. L'obj
 
 | Horizon | Mesures | Motif |
 | --- | --- | --- |
-| Immédiat (0 à 3 mois) | M3.1, M3.2, M2.1, M7.1, M4.4, M1.3 | Peu coûteuses ; traitent directement les trois risques élevés |
-| Moyen terme (3 à 12 mois) | M2.4, M5.2, M4.3, M6.2, M6.3, M2.3 | Demandent du matériel, des tests et des fenêtres de maintenance |
+| Immédiat (0 à 3 mois) | M3.1, M3.2, M2.1, M7.1, M4.4, M1.3 et préparation de M2.4 | Pour R03, le responsable OT vérifie la matrice et la politique proposée sur les scénarios S3 et S7 de laboratoire avant de demander un changement réseau |
+| Moyen terme (3 à 12 mois) | Validation et déploiement de M2.4, M4.1, M5.2, M4.3, M6.2, M6.3, M2.3 | Mise en œuvre sous réserve des essais et des fenêtres de maintenance |
 | Long terme (au-delà de 12 mois) | M2.2 avec passerelle unidirectionnelle ; niveaux de sécurité cibles par zone ; programme de surveillance continu | Investissement et évolution de l'organisation |
+
+| Risque élevé | Responsable proposé | Vérification avant réévaluation du risque |
+| --- | --- | --- |
+| R03 | Responsable OT et ingénierie réseau | Vérifier les flux attendus, le refus des opérations hors politique et la continuité de la supervision en laboratoire. Le niveau résiduel suppose les contrôles appliqués et cette vérification réussie. |
+| R04 | Responsable sécurité et exploitation | Réaliser et chronométrer un exercice de restauration isolé. Le niveau résiduel suppose des sauvegardes valides et restaurables. |
+| R06 | Responsable des accès et responsable OT | Contrôler les comptes nominatifs, la validation des accès distants et l'expiration d'une session de test. Le niveau résiduel suppose des revues périodiques et des journaux exploitables. |
 
 Niveaux de sécurité cibles (SL-T de l'IEC 62443) proposés à titre indicatif :
 - **SL 3** pour la cellule de contrôle et le SIS, qui doivent résister à un attaquant compétent en systèmes industriels ;

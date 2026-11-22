@@ -54,23 +54,22 @@ def eda_markdown(profile, quality):
         "## 6. Profil médian par type de trafic",
         table(["Type"] + shown, [[k] + [dec(row[c], 2) for c in shown if c in row] for k, row in medians.items()]),
         table(["Type", "proto", "service", "conn_state"], [[k, v.get("proto", ""), v.get("service", ""), v.get("conn_state", "")] for k, v in profile.get("top_category_by_type", {}).items()]),
-        "## 7. Préparation appliquée avant l'entraînement",
+        "## 7. Import et préparation",
         table(["Étape", "Résultat"], [
             ["Lignes lues", num(quality["rows_raw"])],
-            ["Vecteurs ambigus retirés (mêmes variables, labels différents)", num(quality["ambiguous_feature_rows_removed"])],
-            ["Doublons retirés au sein d'une paire d'hôtes", num(quality["within_group_duplicates_removed"])],
+            ["Nettoyage dépendant du label", "Après la séparation, dans les lignes d'entraînement uniquement"],
             ["Lignes conservées", num(quality["rows_clean"])],
             ["Paires d'hôtes (groupes de séparation)", num(quality["groups"])],
             ["Encodage", "One-hot de proto, service, conn_state ; catégorie inconnue acceptée à l'inférence"],
-            ["Découpage", "Par paires d'hôtes 60/20/20, puis purge des vecteurs identiques entre partitions"],
+            ["Découpage", "Par paires d'hôtes 60/20/20. Les vecteurs des réserves sont purgés de l'entraînement."],
         ]),
         f"Limite : {quality['limitation']}",
     ]
     ports = profile.get("industrial_ports")
     if ports:
-        parts += ["## 8. Protocoles industriels présents",
-            table(["Protocole (port de destination)", "Flux"], [[k, num(v)] for k, v in ports.items()]),
-            "Les scénarios sur protocoles industriels de la cartographie (document 07 : S3, S7) ne sont évaluables que si ces flux existent en nombre suffisant."]
+        parts += ["## 8. Protocoles industriels et indices par port",
+            table(["Port de destination (protocole associé)", "Flux"], [[k, num(v)] for k, v in ports.items()]),
+            "La présence d'un port donne un indice. Les scénarios S3 et S7 nécessitent une observation spécifique des communications."]
     return "\n\n".join(parts) + "\n"
 
 
@@ -85,8 +84,14 @@ def risk_coverage(detection):
             if not v:
                 evidence.append(f"{kind} : absent du test")
                 continue
-            proven |= v["support"] >= MIN_SUPPORT
-            evidence.append(f"{kind} : {num(v['alerts'])}/{num(v['support'])} ({pct(v['alert_rate'])})" + ("" if v["support"] >= MIN_SUPPORT else ", effectif insuffisant"))
+            proven |= v["support"] >= MIN_SUPPORT and v["alerts"] > 0
+            limitations = []
+            if v["support"] < MIN_SUPPORT:
+                limitations.append("effectif insuffisant")
+            if not v["alerts"]:
+                limitations.append("aucune détection")
+            evidence.append(f"{kind} : {num(v['alerts'])}/{num(v['support'])} ({pct(v['alert_rate'])})" +
+                (", " + ", ".join(limitations) if limitations else ""))
         rows.append([f"{risk} {title}", level, " ; ".join(evidence) or "Aucun équivalent dans le corpus"])
         if level.endswith("élevé") and not proven:
             unproven.append(risk)
@@ -104,30 +109,56 @@ def evaluation_markdown(report):
             pct(v["false_positive_rate"]), dec(v["roc_auc"]), dec(v["pr_auc"]), dec(m["threshold"], 2),
             dec(m["training_seconds"], 1), dec(m.get("batch_inference_us_per_flow", 0), 1), "oui" if m["validation_fpr_target_met"] else "non"])
     met = [m["name"] for m in report["models"] if m["validation_fpr_target_met"]]
-    attacks = [(k, v) for k, v in t["attack_detection"].items() if k != "normal"]
+    attack_types = set(t["attack_detection"]) | set(report["dataset"].get("classes_raw", {}))
+    attacks = [(k, t["attack_detection"].get(k)) for k in sorted(attack_types - {"normal"})]
     normal = t["attack_detection"].get("normal")
     importance = sorted(report["feature_importance"].items(), key=lambda kv: kv[1], reverse=True)
-    validation_fpr = next(m for m in report["models"] if m["name"] == selected)["validation"]["false_positive_rate"]
+    selected_entry = next(m for m in report["models"] if m["name"] == selected)
+    validation_fpr = selected_entry.get("diagnostic_validation", selected_entry["validation"])["false_positive_rate"]
     normal_validation = report["split"]["partitions"]["validation"]
     gap = (f"Écart validation/test : FPR {pct(validation_fpr)} sur validation contre {pct(t['false_positive_rate'])} sur test. "
         f"La validation ({num(normal_validation['normal'])} flux normaux, {num(normal_validation['groups'])} paires d'hôtes) ne représente pas le trafic normal "
         "des hôtes du test ; le seuil n'a pas été réajusté sur test.") if t["false_positive_rate"] > validation_fpr + .05 else ""
-    saturated = ("PR-AUC proche de 1 sur validation : les baisses sont faibles et l'ordre est indicatif." if importance and importance[0][1] < .02 else "")
+    diagnostic_ap = selected_entry.get("diagnostic_validation", {}).get("average_precision")
+    saturated = ("AP de diagnostic proche de 1. L'importance par permutation dépend de cet échantillon."
+                 if diagnostic_ap is not None and diagnostic_ap >= .98 else "")
     coverage, unproven = risk_coverage(t["attack_detection"])
     unknown = ("non répertorié", [], "—", "—")
+    folds = report["split"].get("selection_folds", [])
+    overlap = report["split"].get("train_test_endpoints")
+    prospective = report.get("prospective")
+    prospective_section = []
+    if prospective:
+        result_keys = [("Modèle", "model"), ("Règle de conduit", "conduit_rule"), ("Combinaison", "combined")]
+        classes = prospective["model"]["attack_detection"]
+        prospective_section = [
+            "## 9. Simulation indépendante sur le modèle figé",
+            prospective["scope"],
+            f"{num(prospective['model']['n'])} flux sur {prospective['sessions']} sessions. Graine {prospective['seed']}. "
+            f"SHA-256 du jeu `{prospective['holdout_sha256']}`.",
+            table(["Volet", "FPR", "Rappel", "F1"], [[name, pct(prospective[key]["false_positive_rate"]),
+                  pct(prospective[key]["recall"]), dec(prospective[key]["f1"])] for name, key in result_keys]),
+            table(["Scénario", "Flux", "Alertes du modèle", "Alertes de la règle", "Alertes combinées"],
+                  [[name, num(info["support"]), *[num(prospective[key]["attack_detection"][name]["alerts"])
+                    for _, key in result_keys]] for name, info in classes.items()]),
+        ]
     parts = [
         f"# Rapport d'évaluation : exécution `{report['run_id'][:12]}`",
         f"Généré automatiquement · {report['completed_at'][:10]} · corpus `{report['dataset']['source_filename']}` (SHA-256 `{report['dataset']['sha256'][:16]}…`) · graine {report['seed']}",
         "## 1. Protocole",
         f"- Découpage : {report['split']['method']}.",
         table(["Partition", "Flux", "Paires d'hôtes", "Attaques", "Normaux"], [[k, num(v["rows"]), num(v["groups"]), num(v["attacks"]), num(v["normal"])] for k, v in report["split"]["partitions"].items()]),
-        "- Prétraitement ajusté sur train uniquement, identique pour tous les modèles (log1p, one-hot ; standardisation pour la régression logistique).",
+        "- Prétraitement et nettoyage ajustés sur l'entraînement de chaque pli (log1p, one-hot et standardisation pour la régression logistique).",
         f"- Règle de sélection : {report['selection_rule']}",
-        "## 2. Comparaison des modèles (validation)",
+        (f"- Hôtes : {overlap['shared_endpoints']} / {overlap['test_endpoints']} hôtes de test partagés. "
+         f"{num(overlap['test_flows_with_seen_endpoint'])} flux de test avec au moins un hôte vu à l'entraînement.") if overlap else "",
+        "## 2. Comparaison des modèles (validation groupée)",
         table(["Modèle", "Précision", "Rappel", "F1", "FPR", "ROC-AUC", "PR-AUC", "Seuil", "Entraînement (s)", "Inférence (µs/flux)", "FPR ≤ 5 %"], rows),
-        (f"Cible FPR ≤ 5 % atteinte sur validation par : {', '.join(met)}. " if met else "Aucun modèle n'atteint la cible FPR ≤ 5 % sur validation : la règle retient le FPR le plus bas. ") +
-            f"Modèle retenu : **{selected}**, seuil {dec(report['threshold'], 2)}. L'inférence est mesurée en lot sur la validation, sur cette machine.",
-        "## 3. Résultats sur test (modèle retenu uniquement)",
+        (f"Cible FPR ≤ 5 % atteinte sur chaque pli par {', '.join(met)}. " if met else "La règle minimise le pire FPR en l'absence de candidat sous la cible sur chaque pli. ") +
+            f"Modèle retenu : **{selected}**, seuil {dec(report['threshold'], 3)}. L'inférence en lot est mesurée sur la validation de diagnostic.",
+        table(["Modèle", "FPR par pli", "Rappel par pli"], [[m["name"], " / ".join(map(pct, m["selection"]["fold_fpr"])),
+            " / ".join(map(pct, m["selection"]["fold_recall"]))] for m in report["models"]]) if folds else "",
+        f"## 3. Résultats du modèle retenu ({report.get('test_scope', 'test historique')})",
         table(["Accuracy", "Précision", "Rappel", "F1", "ROC-AUC", "PR-AUC", "FPR"],
             [[pct(t["accuracy"]), pct(t["precision"]), pct(t["recall"]), dec(t["f1"]), dec(t["roc_auc"]), dec(t["pr_auc"]), pct(t["false_positive_rate"])]]),
         table(["Réel ↓ / prédit →", "Normal", "Attaque"], [["Normal", num(tn), f"{num(fp)} (faux positifs)"], ["Attaque", f"{num(fn)} (faux négatifs)", num(tp)]]),
@@ -135,14 +166,18 @@ def evaluation_markdown(report):
             f"{num(fp)} flux normaux sur {num(tn + fp)} ont déclenché une alerte ({pct(t['false_positive_rate'])}).",
         gap,
         "## 4. Détection par type d'attaque (test)",
-        table(["Type", "Menace OT", "ATT&CK for ICS", "Risque", "Effectif", "Détectées", "Manquées", "Taux de détection"],
+        table(["Type", "Menace OT", "ATT&CK for ICS", "Risque", "Effectif", "Détectées", "Manquées", "Taux de détection", "État"],
             [[k, CORPUS_THREATS.get(k, unknown)[0], ", ".join(CORPUS_THREATS.get(k, unknown)[1]) or "—", CORPUS_THREATS.get(k, unknown)[3],
-                num(v["support"]), num(v["alerts"]), num(v["support"] - v["alerts"]), pct(v["alert_rate"])] for k, v in attacks]),
+                *([num(v["support"]), num(v["alerts"]), num(v["support"] - v["alerts"]), pct(v["alert_rate"]),
+                   " · ".join(([f"Effectif < {MIN_SUPPORT}"] if v["support"] < MIN_SUPPORT else []) +
+                              (["Aucune détection"] if not v["alerts"] else [])) or "Évalué"]
+                  if v else ["0", "—", "—", "—", "Absent du test"])] for k, v in attacks]),
         f"Trafic normal : {num(normal['alerts'])} alertes sur {num(normal['support'])} flux." if normal else "",
         "Les types sont ceux du corpus : le modèle est binaire et ne prédit pas la catégorie. La correspondance avec les menaces vient de la cartographie (document 07, section 9) ; elle décrit le corpus, pas une technique attribuée à une alerte.",
         "## 5. Couverture des risques de la cartographie (document 07)",
-        table(["Risque", "Niveau initial", "Preuve sur test"], coverage),
-        f"Risques élevés sans preuve de détection sur test (aucun type avec au moins {MIN_SUPPORT} flux) : {', '.join(unproven)}." if unproven else "Chaque risque élevé est couvert par au moins un type d'attaque évalué sur test.",
+        table(["Risque", "Niveau initial", "Résultat sur le type de corpus associé"], coverage),
+        f"Risques élevés sans détection observée sur un type associé avec au moins {MIN_SUPPORT} flux : {', '.join(unproven)}." if unproven else "",
+        "Les types associés sont des rapprochements documentaires. La preuve d'un scénario OT exige sa propre observation.",
         "## 6. Variables les plus influentes",
         f"Méthode : {report.get('feature_importance_method', 'importance du modèle')}.",
         table(["Variable", "Importance"], [[k, dec(v, 4)] for k, v in importance]),
@@ -157,4 +192,4 @@ def evaluation_markdown(report):
             ["Rechargement : décisions identiques", "oui" if report["reload_predictions_identical"] else "non"],
             ["Inférence unitaire p95", f"{dec(report['inference_p95_ms'], 1)} ms"]]),
     ]
-    return "\n\n".join(p for p in parts if p) + "\n"
+    return "\n\n".join(p for p in parts + prospective_section if p) + "\n"

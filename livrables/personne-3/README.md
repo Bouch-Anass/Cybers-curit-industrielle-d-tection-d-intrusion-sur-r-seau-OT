@@ -1,5 +1,7 @@
 # Personne 3 — Sécurisation, intégration et démonstration
 
+Les sections et captures ci-dessous documentent l'exécution historique du 2 novembre. Pour le modèle actuel, le rejeu simulé et les commandes de vérification, utiliser le [guide de validation](../../docs/09-validation-et-guide.md).
+
 Ce volet répond à deux questions : comment réduire les risques identifiés par Personne 1, et comment rendre le modèle de Personne 2 utilisable par un analyste ? Le périmètre est un prototype académique local, passif, sur des flux ToN_IoT rejoués. Il ne pilote aucun équipement industriel.
 
 ## Répartition du travail et contribution

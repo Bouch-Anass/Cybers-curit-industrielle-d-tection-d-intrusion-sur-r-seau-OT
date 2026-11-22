@@ -3,6 +3,7 @@ import sqlite3
 from contextlib import contextmanager
 
 from .common import now
+from .simulation import ASSET_CRITICALITY
 
 
 class Store:
@@ -30,6 +31,9 @@ class Store:
             CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'Audit append-only'); END;
             CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'Audit append-only'); END;
             """)
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(events)")}
+            if "observation" not in columns:
+                db.execute("ALTER TABLE events ADD COLUMN observation TEXT")
             db.execute("UPDATE jobs SET state='interrupted', detail='Interrompu au redémarrage' WHERE state IN ('queued','running')")
 
     @contextmanager
@@ -62,15 +66,26 @@ class Store:
         else:
             self.execute(sql, args)
 
-    def record_predictions(self, flows, results, source, truth=None):
+    def record_predictions(self, flows, results, source, truth=None, observations=None):
         with self.connect() as db:
             for i, (flow, result) in enumerate(zip(flows, results)):
                 created = now()
-                event_id = db.execute("INSERT INTO events(created,model_id,source,score,prediction,protocol,service,flow,truth) VALUES(?,?,?,?,?,?,?,?,?)",
-                    (created, result['model_id'], source, result['score'], result['prediction'], flow['proto'], flow['service'], json.dumps(flow), truth[i] if truth else None)).lastrowid
+                observation = observations[i] if observations is not None else None
+                rule_alert = bool(observation and observation["conduit_alert"])
+                event_id = db.execute("""INSERT INTO events(created,model_id,source,score,prediction,protocol,service,flow,truth,observation)
+                    VALUES(?,?,?,?,?,?,?,?,?,?)""", (created, result["model_id"], source, result["score"], result["prediction"],
+                    flow["proto"], flow["service"], json.dumps(flow), truth[i] if truth else None, json.dumps(observation) if observation else None)).lastrowid
                 result["event_id"] = event_id
-                if result["prediction"] == "attaque":
-                    severity = "high" if result["score"] >= 0.9 else "medium"
-                    result["alert_id"] = db.execute("INSERT INTO alerts(event_id,created,model_id,score,severity,protocol,explanation) VALUES(?,?,?,?,?,?,?)",
-                        (event_id, created, result['model_id'], result['score'], severity, flow['proto'], json.dumps(result['explanation']))).lastrowid
+                if result["prediction"] == "attaque" or rule_alert:
+                    category = "ecart_conduit" if rule_alert else "non_determine"
+                    criticality = ASSET_CRITICALITY.get(observation["destination_asset"]) if observation else None
+                    if criticality is None:
+                        severity = "unknown"
+                    elif criticality == 4 and rule_alert:
+                        severity = "critical"
+                    else:
+                        severity = "high" if rule_alert or (criticality >= 3 and result["score"] >= 0.9) else "medium"
+                    result["alert_id"] = db.execute("""INSERT INTO alerts(event_id,created,model_id,score,severity,protocol,category,explanation)
+                        VALUES(?,?,?,?,?,?,?,?)""", (event_id, created, result["model_id"], result["score"], severity,
+                        flow["proto"], category, json.dumps(result["explanation"]))).lastrowid
         return results

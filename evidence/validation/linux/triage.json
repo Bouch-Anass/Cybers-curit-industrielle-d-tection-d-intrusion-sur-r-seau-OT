@@ -1,0 +1,71 @@
+{
+  "id": 44,
+  "event_id": 238,
+  "created": "2026-11-22T14:32:35.847+00:00",
+  "model_id": "72af5e7fc5aa48628b20085c59823f5f",
+  "score": 0.9999995567792749,
+  "severity": "high",
+  "status": "false_positive",
+  "protocol": "tcp",
+  "category": "non_determine",
+  "explanation": [
+    {
+      "feature": "dst_bytes",
+      "value": 0,
+      "normal_reference": 2056.0,
+      "score_delta": 0.9999990168972458
+    },
+    {
+      "feature": "dst_pkts",
+      "value": 0,
+      "normal_reference": 20.0,
+      "score_delta": 4.684575495295107e-07
+    },
+    {
+      "feature": "dst_ip_bytes",
+      "value": 0,
+      "normal_reference": 2904.0,
+      "score_delta": 2.6426410737467876e-07
+    }
+  ],
+  "version": 2,
+  "flow": {
+    "duration": 2.8130072672513142,
+    "src_bytes": 90,
+    "dst_bytes": 0,
+    "missed_bytes": 0,
+    "src_pkts": 1,
+    "src_ip_bytes": 130,
+    "dst_pkts": 0,
+    "dst_ip_bytes": 0,
+    "dst_port": 502,
+    "proto": "tcp",
+    "service": "-",
+    "conn_state": "S0"
+  },
+  "source": "replay_ot",
+  "truth": "normal",
+  "prediction": "attaque",
+  "observation": {
+    "site": "cellule-7183-01",
+    "source_asset": "SCADA-01",
+    "destination_asset": "PLC-02",
+    "operation": "read",
+    "observed_at": "2026-11-01T00:04:34+00:00",
+    "conduit_alert": false
+  },
+  "history": [
+    {
+      "id": 8,
+      "created": "2026-11-22T14:32:36.277+00:00",
+      "action": "alert_triaged",
+      "actor": "session-locale",
+      "target": "44",
+      "detail": "{\"previous\": \"new\", \"next\": \"false_positive\", \"comment\": \"Rejeu simulé : flux normal vérifié.\"}"
+    }
+  ],
+  "mitre": {
+    "technique": null,
+    "reason": "Non déterminé : un score de flux binaire ne suffit pas à justifier une technique ATT&CK for ICS."
+  }
+}
