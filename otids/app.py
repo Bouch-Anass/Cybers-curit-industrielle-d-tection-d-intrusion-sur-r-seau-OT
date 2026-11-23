@@ -4,6 +4,7 @@ import io
 import json
 import logging
 import os
+import random
 import shutil
 import sqlite3
 import threading
@@ -13,6 +14,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from itertools import islice
 from pathlib import Path
+from typing import Literal
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request, UploadFile
@@ -28,6 +30,22 @@ from .security import posture
 from .schemas import InferenceRequest, ReplayRequest, TrainRequest, TriageRequest
 from .simulation import DEMO_SEED, conduit_violation, simulate
 from .store import Store
+
+
+def is_simulation_model(report):
+    return report.get("dataset", {}).get("source_filename", "").startswith("simulation")
+
+
+def mix_rows(pool, normal, attacks):
+    """Draw the requested number of normal and attack rows, repeating when the pool is smaller, then shuffle."""
+    rng = random.Random()
+    picked = []
+    for want, part in ((normal, [r for r in pool if r[1] == "normal"]), (attacks, [r for r in pool if r[1] != "normal"])):
+        if want and part:
+            rng.shuffle(part)
+            picked += [part[i % len(part)] for i in range(want)]
+    rng.shuffle(picked)
+    return picked
 
 
 def create_app(state_dir=STATE, handoff_dir=None):
@@ -101,6 +119,21 @@ def create_app(state_dir=STATE, handoff_dir=None):
             if detector is None:
                 raise HTTPException(503, model_error)
             return detector
+
+    def detector_for(scenario):
+        # Demo convenience: replay OT flows with the OT-trained model and corpus flows with the ToN_IoT one, if imported.
+        model = active_detector()
+        want_ot = scenario in {"ot", "ot_nominal"}
+        if is_simulation_model(model.report) == want_ot:
+            return model
+        for row in store.rows("SELECT id, report FROM models ORDER BY created DESC"):
+            if is_simulation_model(json.loads(row["report"])) == want_ot:
+                try:
+                    return Detector(directory / "models" / row["id"])
+                except Exception:
+                    logging.exception("Matching model unavailable; using the active model")
+                    break
+        return model
 
     def run_worker(fn):
         thread = threading.Thread(target=fn, daemon=True)
@@ -244,8 +277,9 @@ def create_app(state_dir=STATE, handoff_dir=None):
         return [{"id": r["id"], "created": r["created"], "active": detector is not None and detector.report["run_id"] == r["id"], "report": json.loads(r["report"])} for r in store.rows("SELECT * FROM models ORDER BY created DESC")]
 
     @app.post("/v1/models/import-local")
-    def import_model():
-        # No request path, remote URL or pickle upload: only the trusted local export.
+    def import_model(export: Literal["ids", "ot"] = "ids"):
+        # No request path, remote URL or pickle upload: only the two trusted local exports.
+        source_directory = ROOT / "artifacts" / "ot_model" if export == "ot" else handoff_directory
         if not training_lock.acquire(blocking=False):
             raise HTTPException(409, "Attendez la fin de l'entraînement ou de l'import.")
         staging = directory / "models" / ("import-" + uuid.uuid4().hex)
@@ -254,14 +288,16 @@ def create_app(state_dir=STATE, handoff_dir=None):
             staging.mkdir(parents=True)
             # Copy to a private snapshot before loading, so a later export cannot change it.
             for name in ("report.json", "model.joblib", "replay.csv"):
-                source = handoff_directory / name
+                source = source_directory / name
                 if source.is_symlink() or not source.is_file():
                     raise ValueError("Export incomplet : report.json, model.joblib et replay.csv sont requis.")
                 shutil.copyfile(source, staging / name)
             report, verification = verify_handoff(staging)
             model_id = report["run_id"]
             if store.rows("SELECT id FROM models WHERE id=?", (model_id,)):
-                raise HTTPException(409, "Cette version est déjà enregistrée ; activez le candidat existant.")
+                # Re-importing the same export is harmless: report the existing model instead of refusing.
+                active = detector is not None and detector.report["run_id"] == model_id
+                return {"model_id": model_id, "active": active, "already_imported": True, "verification": verification}
             destination = directory / "models" / model_id
             # Validation comparisons stay in the report; imported candidates are not loadable.
             for candidate in report["models"]:
@@ -348,7 +384,7 @@ def create_app(state_dir=STATE, handoff_dir=None):
         if not replay_lock.acquire(blocking=False):
             raise HTTPException(409, "Un rejeu est déjà en cours.")
         try:
-            model = active_detector()
+            model = detector_for(body.scenario)
         except HTTPException:
             replay_lock.release()
             raise
@@ -358,15 +394,18 @@ def create_app(state_dir=STATE, handoff_dir=None):
             try:
                 if body.scenario in {"ot", "ot_nominal"}:
                     sample = simulate(DEMO_SEED, 10, profile="holdout")
-                    eligible = (row for row in sample if body.scenario == "ot" or row["label"] == 0)
-                    simulated = islice(eligible, body.count)
-                    rows = [(row["flow"], row["scenario"], {
+                    pool = [(row["flow"], row["scenario"], {
                         **row["context"], "observed_at": row["observed_at"],
                         "conduit_alert": conduit_violation(row["context"]),
-                    }) for row in simulated]
+                    }) for row in sample]
                 else:
                     flows, labels, _ = read_replay(model.directory / "replay.csv", model.report.get("replay_sha256"))
-                    rows = [(flow, truth, None) for flow, truth in islice(zip(flows, labels), body.count)]
+                    pool = [(flow, truth, None) for flow, truth in zip(flows, labels)]
+                if body.normal is not None or body.attacks is not None:
+                    rows = mix_rows(pool, body.normal or 0, body.attacks or 0)
+                else:
+                    eligible = (row for row in pool if body.scenario != "ot_nominal" or row[1] == "normal")
+                    rows = list(islice(eligible, body.count))
                 count = 0
                 start = time.monotonic()
                 job_update(job_id, "running", f"0/{len(rows)} flux analysés")
@@ -394,7 +433,8 @@ def create_app(state_dir=STATE, handoff_dir=None):
             finally:
                 replay_lock.release()
         start_job(job_id, "replay", "Préparation du rejeu", {"model_id": model.report["run_id"],
-            "count": body.count, "target_rate": body.rate, "scenario": body.scenario}, work, replay_lock)
+            "count": body.count, "normal": body.normal, "attacks": body.attacks,
+            "target_rate": body.rate, "scenario": body.scenario}, work, replay_lock)
         return {"job_id": job_id}
 
     @app.post("/v1/replay/stop")

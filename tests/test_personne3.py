@@ -47,7 +47,9 @@ def test_local_handoff_preserves_decisions_and_requires_activation(handoff, tmp_
         current = client.get('/v1/models/current').json()
         assert current['threshold'] == json.loads((handoff/'report.json').read_text())['threshold']
         assert current['integration_verification']['decisions_match']
-        assert client.post('/v1/models/import-local', headers=HEADERS).status_code == 409
+        again = client.post('/v1/models/import-local', headers=HEADERS)
+        assert again.status_code == 200 and again.json()['already_imported']
+        assert again.json()['model_id'] == result['model_id'] and again.json()['active']
         posture = client.get('/v1/security').json()
         assert posture['model']['id'] == result['model_id']
         assert 'sans identité' in posture['authentication']

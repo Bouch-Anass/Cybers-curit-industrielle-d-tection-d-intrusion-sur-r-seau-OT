@@ -39,9 +39,11 @@ def verify_handoff(directory):
     report = json.loads((directory / "report.json").read_text(encoding="utf-8"))
     if not re.fullmatch(r"[a-f0-9]{32}", report.get("run_id", "")):
         raise ValueError("Identifiant de modèle invalide.")
-    if not re.fullmatch(r"[a-f0-9]{64}", report.get("replay_sha256", "")):
-        raise ValueError("Empreinte du rejeu absente : régénérez l'export local.")
-    flows, _, replay_sha256 = read_replay(directory / "replay.csv", report["replay_sha256"])
+    # Older exports have no replay hash: accept them and compute it from the file.
+    expected_replay = report.get("replay_sha256")
+    if expected_replay is not None and not re.fullmatch(r"[a-f0-9]{64}", expected_replay):
+        raise ValueError("Empreinte du rejeu invalide.")
+    flows, _, replay_sha256 = read_replay(directory / "replay.csv", expected_replay)
     detector = Detector(directory)  # Hash and schema checked before deserialisation.
     if not np.isfinite(report["threshold"]) or not 0 <= report["threshold"] <= 1:
         raise ValueError("Seuil hors domaine.")

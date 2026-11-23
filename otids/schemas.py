@@ -35,6 +35,9 @@ class ReplayRequest(BaseModel):
     count: int = Field(default=100, ge=1, le=1000)
     rate: int = Field(default=10, ge=1, le=50)
     scenario: Literal["corpus", "ot", "ot_nominal"] = "corpus"
+    # Custom mix for demos: when either is set, `count` is ignored and flows are drawn by label.
+    normal: int | None = Field(default=None, ge=0, le=1000)
+    attacks: int | None = Field(default=None, ge=0, le=1000)
 
 
 class TriageRequest(BaseModel):
